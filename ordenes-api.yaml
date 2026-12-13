@@ -7,7 +7,7 @@ servers:
   description: Generated server url
 tags:
 - name: API DE ORDENES
-  description: GESTIÓN DE ORDENES
+  description: Gestión de ordenes
 paths:
   /ordenes/actualizar:
     put:
@@ -49,39 +49,6 @@ paths:
             '*/*':
               schema:
                 type: object
-  /ordenes:
-    get:
-      tags:
-      - API DE ORDENES
-      summary: Mostrar ordenes
-      description: Muestra todos las ordenes registradas
-      operationId: mostrarOrdenes
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                type: object
-    delete:
-      tags:
-      - API DE ORDENES
-      summary: Eliminar orden
-      description: Elimina ordenes del sistema
-      operationId: eliminarOrdenes
-      parameters:
-      - name: nombre
-        in: query
-        required: true
-        schema:
-          type: string
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                type: object
   /ordenes/origen/{origen}:
     get:
       tags:
@@ -95,6 +62,20 @@ paths:
         required: true
         schema:
           type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: object
+  /ordenes/mostrar:
+    get:
+      tags:
+      - API DE ORDENES
+      summary: Mostrar ordenes
+      description: Muestra todos las ordenes registradas
+      operationId: mostrarOrdenes
       responses:
         "200":
           description: OK
@@ -197,6 +178,26 @@ paths:
       parameters:
       - name: actualizado
         in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: object
+  /ordenes:
+    delete:
+      tags:
+      - API DE ORDENES
+      summary: Eliminar orden
+      description: Elimina ordenes del sistema
+      operationId: eliminarOrdenes
+      parameters:
+      - name: nombre
+        in: query
         required: true
         schema:
           type: string

@@ -1,11 +1,10 @@
 package com.example.asignaciones.controller;
 
 import java.io.IOException;
-
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.MediaType;
 import org.springframework.http.HttpStatus;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.http.ResponseEntity;
 import com.example.asignaciones.entity.Asignacion;
 import org.springframework.web.bind.annotation.*;
@@ -15,13 +14,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 @RestController
 @RequestMapping("/asignaciones")
-@Tag(name = "API DE ASIGNACIONES", description = "GESTIÓN DE ORDENES ASIGNADAS")
+@Tag(name = "API DE ASIGNACIONES", description = "Gestión de ordenes asignadas")
 public class AsignacionController {
 
     @Autowired
     AsignacionService service;
 
-    @GetMapping
+    @GetMapping("/mostrar")
     @Operation(summary = "Mostrar ordenes generadas", description = "Muestra todos las ordenes generadas registradas")
     public ResponseEntity<?> mostrar() {
         return ResponseEntity.ok(service.listar());

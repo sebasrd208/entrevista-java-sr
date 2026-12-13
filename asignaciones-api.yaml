@@ -7,7 +7,7 @@ servers:
   description: Generated server url
 tags:
 - name: API DE ASIGNACIONES
-  description: GESTIÓN DE ORDENES ASIGNADAS
+  description: Gestión de ordenes asignadas
 paths:
   /asignaciones/asignar:
     post:
@@ -49,20 +49,6 @@ paths:
             '*/*':
               schema:
                 type: object
-  /asignaciones:
-    get:
-      tags:
-      - API DE ASIGNACIONES
-      summary: Mostrar ordenes generadas
-      description: Muestra todos las ordenes generadas registradas
-      operationId: mostrar
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                type: object
   /asignaciones/relacion:
     get:
       tags:
@@ -76,6 +62,20 @@ paths:
         required: true
         schema:
           type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: object
+  /asignaciones/mostrar:
+    get:
+      tags:
+      - API DE ASIGNACIONES
+      summary: Mostrar ordenes generadas
+      description: Muestra todos las ordenes generadas registradas
+      operationId: mostrar
       responses:
         "200":
           description: OK

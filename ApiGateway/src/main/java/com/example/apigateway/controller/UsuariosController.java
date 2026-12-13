@@ -1,6 +1,8 @@
 package com.example.apigateway.controller;
 
 import com.example.apigateway.exception.UsuarioNoEncontradoException;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.*;
 import com.example.apigateway.entity.*;
@@ -11,12 +13,14 @@ import java.util.List;
 
 @RestController
 @RequestMapping("usuarios")
+@Tag(name = "API DE USUARIOS", description = "Gestión de usuarios")
 public class UsuariosController {
 
     @Autowired
     UsuarioService service;
 
     @GetMapping
+    @Operation(summary = "Mostrar usuarios", description = "Muestra todos los usuarios registros")
     public ResponseEntity<?> mostrar(){
         try{
             List<Usuario> usuarios = service.mostrar();
@@ -27,6 +31,7 @@ public class UsuariosController {
     }
 
     @GetMapping("buscar")
+    @Operation(summary = "Buscar usuarios", description = "Se buscan usuarios por username")
     public ResponseEntity<?> buscarUsuario(@RequestParam String usuario){
         try{
             Usuario encontrado = service.mostrarUsuario(usuario);
@@ -37,6 +42,7 @@ public class UsuariosController {
     }
 
     @PostMapping("registro")
+    @Operation(summary = "Registrar usuarios", description = "Se registran nuevos usuarios")
     public ResponseEntity<?> registrar(@RequestBody Usuario usuario){
         try {
             service.registrar(usuario);
@@ -47,6 +53,7 @@ public class UsuariosController {
     }
 
     @PutMapping("/actualizar-password")
+    @Operation(summary = "Actualizar contraseña", description = "Se actualizan las contraseñas de los usuarios")
     public ResponseEntity<?> actualizarPassword(@RequestParam String username, @RequestParam String password){
         try {
             service.modificarPassword(username, password);
@@ -57,6 +64,7 @@ public class UsuariosController {
     }
 
     @PutMapping("/actualizar")
+    @Operation(summary = "Actualizar usuarios", description = "Se actualizan usuarios existentes")
     public ResponseEntity<?> actualizar(@RequestBody Usuario usuario){
         try {
             service.editar(usuario);
@@ -66,22 +74,8 @@ public class UsuariosController {
         }
     }
 
-    @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestParam String usuario, @RequestParam String password) {
-        try {
-            Usuario username = service.login(usuario, password);
-
-            if (username == null) {
-                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                        .body("Usuario o contraseña incorrectos");
-            }
-            return ResponseEntity.ok(username);
-        }catch(Exception s){
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(s.getCause().getMessage().lines().findFirst().orElse("").trim());
-        }
-    }
-
     @DeleteMapping("/eliminar")
+    @Operation(summary = "Eliminar usuarios", description = "Se eliminan usuarios")
     public ResponseEntity<?> eliminar(@RequestParam String username) {
         try {
             service.borrarUsuario(username);

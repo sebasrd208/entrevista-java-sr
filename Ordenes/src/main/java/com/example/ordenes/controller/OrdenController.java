@@ -24,13 +24,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 
 @RestController
 @RequestMapping("/ordenes")
-@Tag(name = "API DE ORDENES", description = "GESTIÓN DE ORDENES")
+@Tag(name = "API DE ORDENES", description = "Gestión de ordenes")
 public class OrdenController {
 
     @Autowired
     OrdenService service;
 
-    @GetMapping
+    @GetMapping("/mostrar")
     @Operation(summary = "Mostrar ordenes", description = "Muestra todos las ordenes registradas")
     public ResponseEntity<?> mostrarOrdenes() {
         List<OrdenDTO> usuarios = service.mostrar();

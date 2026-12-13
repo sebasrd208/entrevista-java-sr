@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import java.io.IOException;
 import java.nio.file.Paths;
 import java.nio.file.Files;
+import lombok.extern.slf4j.Slf4j;
 import jakarta.transaction.Transactional;
 import com.example.asignaciones.models.Estado;
 import com.example.asignaciones.entity.Status;
@@ -22,6 +23,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import com.example.asignaciones.resilience.ConductorResilience;
 import com.example.asignaciones.repository.AsignacionRepository;
 
+@Slf4j
 @Service
 public class AsignacionService {
 
@@ -35,27 +37,31 @@ public class AsignacionService {
     OrdenResilience ordenResilience;
 
     public List<Asignacion> listar(){
+        log.info("Listando asignaciones...");
         return repository.findAll();
     }
 
     @Transactional
     public Asignacion asignar(String idOrden, String idConductor, MultipartFile archivo, MultipartFile imagen) throws IOException {
-
+        log.info("Asignando conductor...");
         validarArchivos(archivo, imagen);
         OrdenDTO orden = ordenResilience.buscar(idOrden);
 
         if (orden == null) {
+            log.error("Orden no disponible");
             throw new EntityNotFoundException("La orden no existe");
         }
 
         if (orden.getEstado() != Estado.CREADO) {
+            log.error("Orden asignada");
             throw new IllegalArgumentException(
-                    "La orden no está disponible para asignación");
+                    "Esta orden ya esta asignada");
         }
 
         ConductoresDTO conductor = conductorResilience.buscar(idConductor);
 
         if (conductor == null || "false".equals(conductor.getActivo())) {
+            log.error("Conductor no disponible");
             throw new IllegalArgumentException(
                     "El conductor no está disponible");
         }
@@ -90,17 +96,17 @@ public class AsignacionService {
     }
 
     public Map<String, Object> obtenerRelacion(String idOrden) {
-
+        log.info("Obteniendo relaciones...");
         Map<String, Object> relacion = new HashMap<>();
 
-        // Buscar asignación en H2
         Asignacion asignacion = repository
                 .findByIdOrden(idOrden)
                 .orElse(null);
 
         if (asignacion == null) {
+            log.error("Esta orden no tiene asignación");
             relacion.put("error",
-                    "No existe una asignación para la orden " + idOrden);
+                    "No existe una asignación para esta orden");
             return relacion;
         }
 
@@ -109,6 +115,7 @@ public class AsignacionService {
         OrdenDTO orden = ordenResilience.buscar(idOrden);
 
         if (orden == null) {
+            log.error("Orden no localizada");
             relacion.put("Orden", "No se encontró la orden");
         } else {
             relacion.put("Orden", orden);
@@ -118,6 +125,7 @@ public class AsignacionService {
                 conductorResilience.buscar(asignacion.getIdConductor());
 
         if (conductor == null) {
+            log.error("Conductor no localizado");
             relacion.put("Conductor", "No se encontró el conductor");
         } else {
             relacion.put("Conductor", conductor);
@@ -127,15 +135,19 @@ public class AsignacionService {
     }
 
     private void validarArchivos(MultipartFile archivo, MultipartFile imagen) {
+        log.info("Validando archivos");
         if (archivo == null || archivo.isEmpty()) {
+            log.warn("El PDF es obligatorio");
             throw new IllegalArgumentException("El PDF es obligatorio");
         }
 
         if (!"application/pdf".equals(archivo.getContentType())) {
-            throw new IllegalArgumentException("El archivo debe ser PDF");
+            log.warn("Solo se permiten archivos PDF");
+            throw new IllegalArgumentException("Solo se permiten archivos PDF");
         }
 
         if (imagen == null || imagen.isEmpty()) {
+            log.warn("La imagen es obligatoria");
             throw new IllegalArgumentException("La imagen es obligatoria");
         }
 
@@ -143,13 +155,14 @@ public class AsignacionService {
 
         if (!"image/png".equals(tipo)
                 && !"image/jpeg".equals(tipo)) {
-            throw new IllegalArgumentException(
-                    "La imagen debe ser PNG o JPG");
+            log.warn("Solo se permiten imágenes con formato PNG o JPG");
+            throw new IllegalArgumentException("Solo se permiten imágenes con formato PNG o JPG");
         }
     }
 
     private String obtenerExtension(String nombre) {
         if (nombre == null || !nombre.matches("(?i)^.+\\.(png|jpg|jpeg)$")) {
+            log.error("Solo se permiten imágenes con formato PNG o JPG");
             throw new IllegalArgumentException("La imagen debe ser PNG o JPG");
         }
 

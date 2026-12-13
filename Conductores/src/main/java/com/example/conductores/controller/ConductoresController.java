@@ -23,13 +23,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 
 @RestController
 @RequestMapping("/conductores")
-@Tag(name = "API DE ORDENES", description = "GESTIÓN DE ORDENES")
+@Tag(name = "API DE CONDUCTORES", description = "Gestión de conductores")
 public class ConductoresController {
 
     @Autowired
     ConductorService service;
 
-    @GetMapping
+    @GetMapping("/mostrar")
     @Operation(summary = "Mostrar conductores", description = "Muestra todos los conductores registrados")
     public ResponseEntity<?> mostrarConductores() {
         List<ConductoresDTO> usuarios = service.mostrar();

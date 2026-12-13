@@ -1,0 +1,149 @@
+openapi: 3.1.0
+info:
+  title: OpenAPI definition
+  version: v0
+servers:
+- url: http://localhost:8090
+  description: Generated server url
+tags:
+- name: API DE USUARIOS
+  description: Gestión de usuarios
+paths:
+  /usuarios/actualizar:
+    put:
+      tags:
+      - API DE USUARIOS
+      summary: Actualizar usuarios
+      description: Se actualizan usuarios existentes
+      operationId: actualizar
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Usuario"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: object
+  /usuarios/actualizar-password:
+    put:
+      tags:
+      - API DE USUARIOS
+      summary: Actualizar contraseña
+      description: Se actualizan las contraseñas de los usuarios
+      operationId: actualizarPassword
+      parameters:
+      - name: username
+        in: query
+        required: true
+        schema:
+          type: string
+      - name: password
+        in: query
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: object
+  /usuarios/registro:
+    post:
+      tags:
+      - API DE USUARIOS
+      summary: Registrar usuarios
+      description: Se registran nuevos usuarios
+      operationId: registrar
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Usuario"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: object
+  /usuarios:
+    get:
+      tags:
+      - API DE USUARIOS
+      summary: Mostrar usuarios
+      description: Muestra todos los usuarios registros
+      operationId: mostrar
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: object
+  /usuarios/buscar:
+    get:
+      tags:
+      - API DE USUARIOS
+      summary: Buscar usuarios
+      description: Se buscan usuarios por username
+      operationId: buscarUsuario
+      parameters:
+      - name: usuario
+        in: query
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: object
+  /usuarios/eliminar:
+    delete:
+      tags:
+      - API DE USUARIOS
+      summary: Eliminar usuarios
+      description: Se eliminan usuarios
+      operationId: eliminar
+      parameters:
+      - name: username
+        in: query
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: object
+components:
+  schemas:
+    Usuario:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+        nombreCompleto:
+          type: string
+        username:
+          type: string
+        password:
+          type: string
+        rol:
+          type: string
+          enum:
+          - ADMIN
+          - USER

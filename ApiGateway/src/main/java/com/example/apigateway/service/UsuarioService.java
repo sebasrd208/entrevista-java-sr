@@ -90,18 +90,6 @@ public class UsuarioService implements UserDetailsService {
         return repository.save(usuario);
     }
 
-    public Usuario login(String usuario, String password) {
-
-        Usuario user = repository.findByUsername(usuario)
-                .orElseThrow(() -> new UsuarioNoEncontradoException("Usuario no encontrado"));
-
-        if (!encoder.matches(password, user.getPassword())) {
-            return null;
-        }
-
-        return user;
-    }
-
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         Usuario usuario = repository.findByUsername(username)
