@@ -1,0 +1,86 @@
+openapi: 3.1.0
+info:
+  title: OpenAPI definition
+  version: v0
+servers:
+- url: http://localhost:8081
+  description: Generated server url
+tags:
+- name: API DE ASIGNACIONES
+  description: GESTIÓN DE ORDENES ASIGNADAS
+paths:
+  /asignaciones/asignar:
+    post:
+      tags:
+      - API DE ASIGNACIONES
+      summary: Asignar orden
+      description: Se le asigna una orden a un conductor
+      operationId: asignar
+      parameters:
+      - name: idOrden
+        in: query
+        required: true
+        schema:
+          type: string
+      - name: idConductor
+        in: query
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                archivo:
+                  type: string
+                  format: binary
+                imagen:
+                  type: string
+                  format: binary
+              required:
+              - archivo
+              - imagen
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: object
+  /asignaciones:
+    get:
+      tags:
+      - API DE ASIGNACIONES
+      summary: Mostrar ordenes generadas
+      description: Muestra todos las ordenes generadas registradas
+      operationId: mostrar
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: object
+  /asignaciones/relacion:
+    get:
+      tags:
+      - API DE ASIGNACIONES
+      summary: Mostrar relaciones
+      description: Se muestran las relaciones orden-conductor guardadas
+      operationId: obtenerRelacion
+      parameters:
+      - name: idOrden
+        in: query
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: object
+components: {}

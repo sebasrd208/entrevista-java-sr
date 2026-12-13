@@ -1,0 +1,124 @@
+openapi: 3.1.0
+info:
+  title: OpenAPI definition
+  version: v0
+servers:
+- url: http://localhost:8092
+  description: Generated server url
+tags:
+- name: API DE ORDENES
+  description: GESTIÓN DE ORDENES
+paths:
+  /conductores/actualizar:
+    put:
+      tags:
+      - API DE ORDENES
+      summary: Actualizar conductores
+      description: Actualización el estado de un conductor
+      operationId: actualizarConductores
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConductoresDTO"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: object
+  /conductores/guardar:
+    post:
+      tags:
+      - API DE ORDENES
+      summary: Registrar conductores
+      description: Guardar nuevos conductores
+      operationId: guardarConductores
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConductoresDTO"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: object
+  /conductores:
+    get:
+      tags:
+      - API DE ORDENES
+      summary: Mostrar conductores
+      description: Muestra todos los conductores registrados
+      operationId: mostrarConductores
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: object
+    delete:
+      tags:
+      - API DE ORDENES
+      summary: Eliminar conductores
+      description: Elimina conductores del sistema
+      operationId: eliminarConductores
+      parameters:
+      - name: nombre
+        in: query
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: object
+  /conductores/{nombre}:
+    get:
+      tags:
+      - API DE ORDENES
+      summary: Buscar conductor
+      description: Busca un conductor usando su nombre
+      operationId: buscarConductores
+      parameters:
+      - name: nombre
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: object
+components:
+  schemas:
+    ConductoresDTO:
+      type: object
+      properties:
+        idConductor:
+          type: string
+        nombre:
+          type: string
+          minLength: 1
+        licencia:
+          type: string
+          minLength: 1
+        activo:
+          type: string
+          minLength: 1
+      required:
+      - activo
+      - licencia
+      - nombre

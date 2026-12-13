@@ -1,0 +1,235 @@
+openapi: 3.1.0
+info:
+  title: OpenAPI definition
+  version: v0
+servers:
+- url: http://localhost:8091
+  description: Generated server url
+tags:
+- name: API DE ORDENES
+  description: GESTIÓN DE ORDENES
+paths:
+  /ordenes/actualizar:
+    put:
+      tags:
+      - API DE ORDENES
+      summary: Actualizar ordenes
+      description: Actualización de estado de ordenes
+      operationId: actualizarOrdenes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrdenDTO"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: object
+  /ordenes/guardar:
+    post:
+      tags:
+      - API DE ORDENES
+      summary: Guardar ordenes
+      description: Registro de nuevas ordenes
+      operationId: guardarOrdenes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrdenDTO"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: object
+  /ordenes:
+    get:
+      tags:
+      - API DE ORDENES
+      summary: Mostrar ordenes
+      description: Muestra todos las ordenes registradas
+      operationId: mostrarOrdenes
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: object
+    delete:
+      tags:
+      - API DE ORDENES
+      summary: Eliminar orden
+      description: Elimina ordenes del sistema
+      operationId: eliminarOrdenes
+      parameters:
+      - name: nombre
+        in: query
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: object
+  /ordenes/origen/{origen}:
+    get:
+      tags:
+      - API DE ORDENES
+      summary: Filtro por creación
+      description: Búsqueda de ordenes por origen
+      operationId: buscarOrigen
+      parameters:
+      - name: origen
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: object
+  /ordenes/estado/{estado}:
+    get:
+      tags:
+      - API DE ORDENES
+      summary: Filtro por estado
+      description: Búsqueda de ordenes por estado
+      operationId: buscarDestino
+      parameters:
+      - name: estado
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - CREADO
+          - EN_TRANSITO
+          - ENTREGADO
+          - CANCELADO
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: object
+  /ordenes/destino/{destino}:
+    get:
+      tags:
+      - API DE ORDENES
+      summary: Filtro por destino
+      description: Búsqueda de ordenes por destino
+      operationId: buscarDestino_1
+      parameters:
+      - name: destino
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: object
+  /ordenes/creado/{creado}:
+    get:
+      tags:
+      - API DE ORDENES
+      summary: Filtro por creación
+      description: Búsqueda de ordenes por fecha de creación
+      operationId: buscarCreado
+      parameters:
+      - name: creado
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: object
+  /ordenes/buscar:
+    get:
+      tags:
+      - API DE ORDENES
+      summary: Buscar orden
+      description: Buscamos ordenes por id
+      operationId: buscarOrdenes
+      parameters:
+      - name: idOrden
+        in: query
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: object
+  /ordenes/actualizado/{actualizado}:
+    get:
+      tags:
+      - API DE ORDENES
+      summary: Filtro por actualización
+      description: Búsqueda de ordenes por fecha de actualización
+      operationId: buscarActualizado
+      parameters:
+      - name: actualizado
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: object
+components:
+  schemas:
+    OrdenDTO:
+      type: object
+      properties:
+        idOrden:
+          type: string
+          minLength: 1
+        estado:
+          type: string
+          enum:
+          - CREADO
+          - EN_TRANSITO
+          - ENTREGADO
+          - CANCELADO
+        origen:
+          type: string
+        destino:
+          type: string
+        creado:
+          type: string
+        actualizado:
+          type: string
+      required:
+      - estado
+      - idOrden
