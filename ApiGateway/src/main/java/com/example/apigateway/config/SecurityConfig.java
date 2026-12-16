@@ -40,7 +40,6 @@ public class SecurityConfig {
         return http.build();
     }
 
-    // Segunda cadena: autenticación JWT
     @Bean
     @Order(2)
     SecurityFilterChain applicationFilterChain(HttpSecurity http) throws Exception {
@@ -64,26 +63,6 @@ public class SecurityConfig {
         http.addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }
-
-    /*@Bean
-    SecurityFilterChain filterChain(HttpSecurity http) throws Exception{
-
-        http.cors(Customizer.withDefaults());
-        http.csrf(csrf -> {
-            csrf.disable();
-        });
-        http.authorizeHttpRequests(auth -> {
-           auth.requestMatchers("/usuarios/**").permitAll();
-           auth.requestMatchers("/h2-console/**", "/h2-console").permitAll();
-           auth.requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/**").permitAll();
-           auth.requestMatchers(HttpMethod.GET, "/conductores/**", "/ordenes/**", "/asignaciones/**").hasRole( "USER");
-           auth.requestMatchers( "/conductores/**", "/ordenes/**", "/asignaciones/**").hasRole("ADMIN");
-           auth.anyRequest().authenticated();
-        });
-        http.httpBasic(Customizer.withDefaults());
-
-        return http.build();
-    }*/
 
     @Bean
     PasswordEncoder passwordEncoder() {
