@@ -29,66 +29,42 @@ public class UsuariosController {
     @GetMapping
     @Operation(summary = "Mostrar usuarios", description = "Muestra todos los usuarios registros")
     public ResponseEntity<?> mostrar(){
-        try{
-            List<Usuario> usuarios = service.mostrar();
-            return ResponseEntity.ok(usuarios);
-        }catch(Exception s){
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(s.getCause().getMessage().lines().findFirst().orElse("").trim());
-        }
+        List<Usuario> usuarios = service.mostrar();
+        return ResponseEntity.ok(usuarios);
     }
 
     @GetMapping("buscar")
     @Operation(summary = "Buscar usuarios", description = "Se buscan usuarios por username")
     public ResponseEntity<?> buscarUsuario(@RequestParam String usuario){
-        try{
-            Usuario encontrado = service.mostrarUsuario(usuario);
-            return ResponseEntity.ok(encontrado);
-        }catch (UsuarioNoEncontradoException s){
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(s.getCause().getMessage().lines().findFirst().orElse("").trim());
-        }
+        Usuario encontrado = service.mostrarUsuario(usuario);
+        return ResponseEntity.ok(encontrado);
     }
 
     @PostMapping("registro")
     @Operation(summary = "Registrar usuarios", description = "Se registran nuevos usuarios")
     public ResponseEntity<?> registrar(@RequestBody Usuario usuario){
-        try {
-            service.registrar(usuario);
-            return ResponseEntity.status(201).body("{\"Mensaje\":\"Registro exitoso\"}");
-        }catch(RuntimeException s){
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(s.getMessage().lines().findFirst().orElse("").trim());
-        }
+        service.registrar(usuario);
+        return ResponseEntity.status(201).body("{\"Mensaje\":\"Registro exitoso\"}");
     }
 
     @PutMapping("/actualizar-password")
     @Operation(summary = "Actualizar contraseña", description = "Se actualizan las contraseñas de los usuarios")
     public ResponseEntity<?> actualizarPassword(@RequestParam String username, @RequestParam String password){
-        try {
-            service.modificarPassword(username, password);
-            return ResponseEntity.status(HttpStatus.OK).body("{\"Mensaje\":\"Se actualizó la contraseña del usuario "+username+"\"}");
-        } catch (RuntimeException s) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(s.getMessage().lines().findFirst().orElse("").trim());
-        }
+        service.modificarPassword(username, password);
+        return ResponseEntity.status(HttpStatus.OK).body("{\"Mensaje\":\"Se actualizó la contraseña del usuario "+username+"\"}");
     }
 
     @PutMapping("/actualizar")
     @Operation(summary = "Actualizar usuarios", description = "Se actualizan usuarios existentes")
     public ResponseEntity<?> actualizar(@RequestBody Usuario usuario){
-        try {
-            service.editar(usuario);
-            return ResponseEntity.status(HttpStatus.OK).body("{\"Mensaje\":\"Se actualizó la contraseña del usuario "+usuario.getUsername()+"\"}");
-        } catch (RuntimeException s) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(s.getMessage().lines().findFirst().orElse("").trim());
-        }
+        service.editar(usuario);
+        return ResponseEntity.status(HttpStatus.OK).body("{\"Mensaje\":\"Se actualizó la contraseña del usuario "+usuario.getUsername()+"\"}");
     }
 
     @DeleteMapping("/eliminar")
     @Operation(summary = "Eliminar usuarios", description = "Se eliminan usuarios")
     public ResponseEntity<?> eliminar(@RequestParam String username) {
-        try {
-            service.borrarUsuario(username);
-            return ResponseEntity.status(HttpStatus.CREATED).body("{\"Mensaje\":\"Usuario eliminado de manera exitosa\"}");
-        } catch (RuntimeException s) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(s.getMessage().lines().findFirst().orElse("").trim());
-        }
+        service.borrarUsuario(username);
+        return ResponseEntity.status(HttpStatus.CREATED).body("{\"Mensaje\":\"Usuario eliminado de manera exitosa\"}");
     }
 }

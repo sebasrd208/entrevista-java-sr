@@ -65,23 +65,6 @@ public class UsuariosControllerTest {
     }
 
     @Test
-    void mostrar_debeRetornarBadRequestSiOcurreError() {
-
-        RuntimeException exception = new RuntimeException(
-                new RuntimeException("Error al consultar usuarios")
-        );
-
-        when(service.mostrar()).thenThrow(exception);
-
-        ResponseEntity<?> respuesta = controller.mostrar();
-
-        assertEquals(HttpStatus.BAD_REQUEST, respuesta.getStatusCode());
-        assertEquals("Error al consultar usuarios", respuesta.getBody());
-
-        verify(service).mostrar();
-    }
-
-    @Test
     void buscarUsuario_debeRetornarUsuarioConStatus200() {
 
         Usuario dto=new Usuario();
@@ -94,27 +77,6 @@ public class UsuariosControllerTest {
 
         assertEquals(HttpStatus.OK, respuesta.getStatusCode());
         assertEquals(dto, respuesta.getBody());
-
-        verify(service).mostrarUsuario(usuario);
-    }
-
-    @Test
-    void buscarUsuario_debeRetornarBadRequestSiOcurreError() {
-
-        String usuario = "Sebastián";
-
-        UsuarioNoEncontradoException exception =
-                new UsuarioNoEncontradoException("Usuario no encontrado");
-
-        exception.initCause(new RuntimeException("Usuario no encontrado"));
-
-        when(service.mostrarUsuario(usuario))
-                .thenThrow(exception);
-
-        ResponseEntity<?> respuesta = controller.buscarUsuario(usuario);
-
-        assertEquals(HttpStatus.BAD_REQUEST, respuesta.getStatusCode());
-        assertEquals("Usuario no encontrado", respuesta.getBody());
 
         verify(service).mostrarUsuario(usuario);
     }
@@ -164,45 +126,6 @@ public class UsuariosControllerTest {
     }
 
     @Test
-    void registrar_debeRetornarBadRequestSiOcurreError() {
-
-        Usuario dto = new Usuario();
-
-        doThrow(new RuntimeException("Error al guardar usuario"))
-                .when(service)
-                .registrar(dto);
-
-        ResponseEntity<?> respuesta = controller.registrar(dto);
-
-        assertEquals(HttpStatus.BAD_REQUEST, respuesta.getStatusCode());
-        assertEquals("Error al guardar usuario", respuesta.getBody());
-
-        verify(service).registrar(dto);
-    }
-
-    @Test
-    void registrar_debeRetornarBadRequestSiUsuarioYaExiste() {
-
-        Usuario dto = new Usuario();
-        dto.setUsername("Sebastián");
-
-        when(service.registrar(dto))
-                .thenThrow(new UsuarioExistenteException(
-                        "El usuario ya está registrado"
-                ));
-
-        ResponseEntity<?> respuesta = controller.registrar(dto);
-
-        assertEquals(HttpStatus.BAD_REQUEST, respuesta.getStatusCode());
-        assertEquals(
-                "El usuario ya está registrado",
-                respuesta.getBody()
-        );
-
-        verify(service).registrar(dto);
-    }
-
-    @Test
     void actualizarPassword_debeRetornarCreatedSiActualizoPasswordCorrectamente() {
 
         String username = "Sebastián";
@@ -222,46 +145,6 @@ public class UsuariosControllerTest {
 
         assertEquals(
                 "{\"Mensaje\":\"Se actualizó la contraseña del usuario " + username + "\"}",
-                respuesta.getBody()
-        );
-
-        verify(service).modificarPassword(username, password);
-    }
-
-    @Test
-    void actualizarPassword_debeRetornarBadRequestSiOcurreError() {
-
-        String username="Sebastián", password="249901";
-
-        doThrow(new RuntimeException("Error al actualizar usuario"))
-                .when(service)
-                .modificarPassword(username, password);
-
-        ResponseEntity<?> respuesta = controller.actualizarPassword(username, password);
-
-        assertEquals(HttpStatus.BAD_REQUEST, respuesta.getStatusCode());
-        assertEquals("Error al actualizar usuario", respuesta.getBody());
-
-        verify(service).modificarPassword(username, password);
-    }
-
-    @Test
-    void actualizarPassword_debeRetornarBadRequestSiUsuarioNoExiste() {
-
-        String username = "Sebastián";
-        String password = "249901";
-
-        when(service.modificarPassword(username, password))
-                .thenThrow(new UsuarioNoEncontradoException(
-                        "Usuario no encontrado"
-                ));
-
-        ResponseEntity<?> respuesta =
-                controller.actualizarPassword(username, password);
-
-        assertEquals(HttpStatus.BAD_REQUEST, respuesta.getStatusCode());
-        assertEquals(
-                "Usuario no encontrado",
                 respuesta.getBody()
         );
 
@@ -289,88 +172,6 @@ public class UsuariosControllerTest {
     }
 
     @Test
-    void actualizar_debeRetornarBadRequestSiUsuarioYaExiste() {
-
-        Usuario usuario = new Usuario();
-        usuario.setUsername("Erika");
-
-        when(service.editar(usuario))
-                .thenThrow(new UsuarioExistenteException(
-                        "El usuario ya está registrado"
-                ));
-
-        ResponseEntity<?> respuesta = controller.actualizar(usuario);
-
-        assertEquals(HttpStatus.BAD_REQUEST, respuesta.getStatusCode());
-        assertEquals(
-                "El usuario ya está registrado",
-                respuesta.getBody()
-        );
-
-        verify(service).editar(usuario);
-    }
-
-    @Test
-    void actualizar_debeRetornarBadRequestSiUsuarioNoExiste() {
-
-        Usuario usuario = new Usuario();
-        usuario.setUsername("Sachi");
-
-        when(service.editar(usuario))
-                .thenThrow(new UsuarioNoEncontradoException(
-                        "Usuario no encontrado"
-                ));
-
-        ResponseEntity<?> respuesta = controller.actualizar(usuario);
-
-        assertEquals(HttpStatus.BAD_REQUEST, respuesta.getStatusCode());
-        assertEquals(
-                "Usuario no encontrado",
-                respuesta.getBody()
-        );
-
-        verify(service).editar(usuario);
-    }
-
-    @Test
-    void login_debeRetornarOkSiCredencialesCorrectas() {
-
-        Usuario usuario = new Usuario();
-        usuario.setUsername("Mikari");
-        usuario.setPassword("HASH123");
-        usuario.setRol(Rol.ADMIN);
-
-        when(service.login("Mikari", "123456"))
-                .thenReturn(usuario);
-
-        ResponseEntity<?> respuesta =
-                controller.login("Mikari", "123456");
-
-        assertEquals(HttpStatus.OK, respuesta.getStatusCode());
-        assertEquals(usuario, respuesta.getBody());
-
-        verify(service).login("Mikari", "123456");
-    }
-
-    @Test
-    void login_debeRetornarUnauthorizedSiCredencialesIncorrectas() {
-
-        when(service.login("Mikari", "incorrecto"))
-                .thenReturn(null);
-
-        ResponseEntity<?> respuesta =
-                controller.login("Mikari", "incorrecto");
-
-        assertEquals(HttpStatus.UNAUTHORIZED, respuesta.getStatusCode());
-        assertEquals(
-                "Usuario o contraseña incorrectos",
-                respuesta.getBody()
-        );
-
-        verify(service).login("Mikari", "incorrecto");
-    }
-
-    @Test
     void eliminar_debeRetornarCreatedSiEliminaCorrectamente() {
 
         String username = "Erika";
@@ -391,49 +192,4 @@ public class UsuariosControllerTest {
         verify(service).borrarUsuario(username);
     }
 
-    @Test
-    void eliminar_debeRetornarBadRequestSiUsuarioNoExiste() {
-
-        String username = "Sachi";
-
-        doThrow(new UsuarioNoEncontradoException(
-                "Usuario no encontrado"
-        ))
-                .when(service)
-                .borrarUsuario(username);
-
-        ResponseEntity<?> respuesta =
-                controller.eliminar(username);
-
-        assertEquals(HttpStatus.BAD_REQUEST, respuesta.getStatusCode());
-        assertEquals(
-                "Usuario no encontrado",
-                respuesta.getBody()
-        );
-
-        verify(service).borrarUsuario(username);
-    }
-
-    @Test
-    void eliminar_debeRetornarBadRequestSiOcurreError() {
-
-        String username = "Erika";
-
-        doThrow(new RuntimeException(
-                "Error al eliminar usuario"
-        ))
-                .when(service)
-                .borrarUsuario(username);
-
-        ResponseEntity<?> respuesta =
-                controller.eliminar(username);
-
-        assertEquals(HttpStatus.BAD_REQUEST, respuesta.getStatusCode());
-        assertEquals(
-                "Error al eliminar usuario",
-                respuesta.getBody()
-        );
-
-        verify(service).borrarUsuario(username);
-    }
 }

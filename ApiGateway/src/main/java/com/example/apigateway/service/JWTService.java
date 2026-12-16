@@ -1,8 +1,8 @@
 package com.example.apigateway.service;
 
-import java.util.Collection;
 import java.util.Date;
 import java.util.List;
+import java.util.Collection;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.Claims;
 import javax.crypto.SecretKey;
@@ -48,12 +48,10 @@ public class JWTService {
                 .compact();
     }
 
-    // Extraer usuario
     public String extractUsername(String token) {
         return extractAllClaims(token).getSubject();
     }
 
-    // Validar firma y expiración
     public boolean isTokenValid(String token) {
         try {
             extractAllClaims(token);
@@ -80,7 +78,6 @@ public class JWTService {
                 && tokenPath.equals(path);
     }
 
-    // Extraer roles
     public List<GrantedAuthority> extractAuthorities(String token) {
 
         Claims claims = extractAllClaims(token);
@@ -94,9 +91,7 @@ public class JWTService {
                 .toList();
     }
 
-    // Obtener información del JWT y verificar su firma
     private Claims extractAllClaims(String token) {
-
         return Jwts.parser()
                 .verifyWith(secretKey)
                 .build()

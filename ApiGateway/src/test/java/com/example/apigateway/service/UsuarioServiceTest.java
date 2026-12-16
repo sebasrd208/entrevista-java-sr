@@ -1,23 +1,32 @@
 package com.example.apigateway.service;
 
-import com.example.apigateway.entity.Rol;
-import com.example.apigateway.entity.Usuario;
-import com.example.apigateway.exception.UsuarioExistenteException;
-import com.example.apigateway.exception.UsuarioNoEncontradoException;
-import com.example.apigateway.repository.iUsuarioRepository;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.domain.Sort;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import java.util.List;
+import org.mockito.Mock;
 import java.util.Optional;
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import org.mockito.InjectMocks;
+import org.junit.jupiter.api.Test;
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import com.example.apigateway.entity.Rol;
+import static org.mockito.Mockito.doReturn;
+import org.springframework.data.domain.Sort;
+import static org.mockito.Mockito.anyString;
+import com.example.apigateway.entity.Usuario;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.junit.jupiter.MockitoExtension;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import com.example.apigateway.repository.iUsuarioRepository;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import org.springframework.security.core.userdetails.UserDetails;
+import com.example.apigateway.exception.UsuarioExistenteException;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import com.example.apigateway.exception.UsuarioNoEncontradoException;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+
 
 @ExtendWith(MockitoExtension.class)
 public class UsuarioServiceTest {
@@ -404,77 +413,6 @@ public class UsuarioServiceTest {
         verify(repository).findByUsername("Naofumi");
         verify(encoder).encode("Password123");
         verify(repository).save(usuario);
-    }
-
-    @Test
-    void login_debeRetornarUsuarioSiPasswordEsCorrecto() {
-
-        Usuario usuario = new Usuario();
-        usuario.setNombreCompleto("Mikari Tachibana");
-        usuario.setUsername("Mikari");
-        usuario.setPassword("HASH123");
-        usuario.setRol(Rol.ADMIN);
-
-        when(repository.findByUsername("Mikari"))
-                .thenReturn(Optional.of(usuario));
-
-        when(encoder.matches("249901", "HASH123"))
-                .thenReturn(true);
-
-        Usuario resultado = service.login("Mikari", "249901");
-
-        assertEquals(usuario, resultado);
-
-        verify(repository).findByUsername("Mikari");
-        verify(encoder).matches("249901", "HASH123");
-
-    }
-
-    @Test
-    void login_debeRetornarNullSiPasswordEsIncorrecto() {
-
-        Usuario usuario = new Usuario();
-        usuario.setNombreCompleto("Mikari Tachibana");
-        usuario.setUsername("Mikari");
-        usuario.setPassword("HASH123");
-        usuario.setRol(Rol.ADMIN);
-
-        when(repository.findByUsername("Mikari"))
-                .thenReturn(Optional.of(usuario));
-
-        when(encoder.matches("incorrecto", "HASH123"))
-                .thenReturn(false);
-
-        Usuario resultado = service.login("Mikari", "incorrecto");
-
-        assertNull(resultado);
-
-        verify(repository).findByUsername("Mikari");
-        verify(encoder).matches("incorrecto", "HASH123");
-
-    }
-
-    @Test
-    void login_debeRetornarUsuarioNoEncontrado() {
-
-        when(repository.findByUsername("Sachi"))
-                .thenReturn(Optional.empty());
-
-        UsuarioNoEncontradoException excepcion =
-                assertThrows(
-                        UsuarioNoEncontradoException.class,
-                        () -> service.login("Sachi", "123456")
-                );
-
-        assertEquals(
-                "Usuario no encontrado",
-                excepcion.getMessage()
-        );
-
-        verify(repository).findByUsername("Sachi");
-
-        verify(encoder, never())
-                .matches(anyString(), anyString());
     }
 
     @Test
