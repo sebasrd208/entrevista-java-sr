@@ -1,20 +1,21 @@
 package com.example.asignaciones.service;
 
 import java.util.Map;
-import java.util.UUID;
 import java.util.List;
+import java.util.UUID;
 import java.util.HashMap;
 import java.nio.file.Path;
-import java.io.IOException;
-import java.nio.file.Paths;
 import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.io.IOException;
+
+import com.example.asignaciones.dto.Status;
 import lombok.extern.slf4j.Slf4j;
 import jakarta.transaction.Transactional;
 import com.example.asignaciones.models.Estado;
-import com.example.asignaciones.entity.Status;
 import org.springframework.stereotype.Service;
 import com.example.asignaciones.models.OrdenDTO;
-import com.example.asignaciones.entity.Asignacion;
+import com.example.asignaciones.dto.AsignacionDTO;
 import jakarta.persistence.EntityNotFoundException;
 import com.example.asignaciones.models.ConductoresDTO;
 import org.springframework.web.multipart.MultipartFile;
@@ -36,13 +37,13 @@ public class AsignacionService {
     @Autowired
     OrdenResilience ordenResilience;
 
-    public List<Asignacion> listar(){
+    public List<AsignacionDTO> listar(){
         log.info("Listando asignaciones...");
         return repository.findAll();
     }
 
     @Transactional
-    public Asignacion asignar(String idOrden, String idConductor, MultipartFile archivo, MultipartFile imagen) throws IOException {
+    public AsignacionDTO asignar(String idOrden, String nombre, MultipartFile archivo, MultipartFile imagen) throws IOException {
         log.info("Asignando conductor...");
         validarArchivos(archivo, imagen);
         OrdenDTO orden = ordenResilience.buscar(idOrden);
@@ -58,7 +59,7 @@ public class AsignacionService {
                     "Esta orden ya esta asignada");
         }
 
-        ConductoresDTO conductor = conductorResilience.buscar(idConductor);
+        ConductoresDTO conductor = conductorResilience.buscar(nombre);
 
         if (conductor == null || "false".equals(conductor.getActivo())) {
             log.error("Conductor no disponible");
@@ -80,55 +81,62 @@ public class AsignacionService {
         Path rutaImagen = folderPath.resolve(nombreImagen);
         Files.copy(imagen.getInputStream(), rutaImagen);
 
-        Asignacion asignacion = new Asignacion();
+        AsignacionDTO asignacion = new AsignacionDTO();
         asignacion.setIdOrden(idOrden);
-        asignacion.setIdConductor(idConductor);
+        asignacion.setConductor(nombre);
         asignacion.setArchivo(rutaArchivo.toUri().toString());
         asignacion.setImagen(rutaImagen.toUri().toString());
-        asignacion.setEstado(Status.ASIGNADO);
+        asignacion.setStatus(Status.ASIGNADO);
 
-        Asignacion resultado = repository.save(asignacion);
+        repository.save(asignacion);
+
+        orden.setEstado(Estado.EN_TRANSITO);
+        ordenResilience.actualizar(orden);
 
         conductor.setActivo("0");
         conductorResilience.actualizar(conductor);
 
-        return resultado;
+        return asignacion;
     }
 
     public Map<String, Object> obtenerRelacion(String idOrden) {
+
         log.info("Obteniendo relaciones...");
+
         Map<String, Object> relacion = new HashMap<>();
 
-        Asignacion asignacion = repository
-                .findByIdOrden(idOrden)
-                .orElse(null);
+        List<AsignacionDTO> asignaciones =
+                repository.findByIdOrden(idOrden);
 
-        if (asignacion == null) {
+        if (asignaciones == null || asignaciones.isEmpty()) {
             log.error("Esta orden no tiene asignación");
+
             relacion.put("error",
                     "No existe una asignación para esta orden");
+
             return relacion;
         }
 
-        relacion.put("Asignación", asignacion);
+        for (AsignacionDTO asignacion: asignaciones){
+            relacion.put("Asignación", asignacion);
+            OrdenDTO orden = ordenResilience.buscar(idOrden);
 
-        OrdenDTO orden = ordenResilience.buscar(idOrden);
+            if (orden == null) {
+                log.error("Orden no localizada");
+                relacion.put("Orden", "No se encontró la orden");
+            } else {
+                relacion.put("Orden", orden);
+            }
 
-        if (orden == null) {
-            log.error("Orden no localizada");
-            relacion.put("Orden", "No se encontró la orden");
-        } else {
-            relacion.put("Orden", orden);
-        }
+            ConductoresDTO conductor =
+                    conductorResilience.buscar(asignacion.getConductor());
 
-        ConductoresDTO conductor =
-                conductorResilience.buscar(asignacion.getIdConductor());
-
-        if (conductor == null) {
-            log.error("Conductor no localizado");
-            relacion.put("Conductor", "No se encontró el conductor");
-        } else {
-            relacion.put("Conductor", conductor);
+            if (conductor == null) {
+                log.error("Conductor no localizado");
+                relacion.put("Conductor", "No se encontró el conductor");
+            } else {
+                relacion.put("Conductor", conductor);
+            }
         }
 
         return relacion;
@@ -168,4 +176,5 @@ public class AsignacionService {
 
         return nombre.substring(nombre.lastIndexOf(".")).toLowerCase();
     }
+
 }

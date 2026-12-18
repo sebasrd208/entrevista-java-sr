@@ -4,7 +4,6 @@ import java.net.URI;
 import java.util.Map;
 import java.util.List;
 import org.mockito.Mock;
-import java.util.Optional;
 import java.nio.file.Path;
 import java.nio.file.Files;
 import java.nio.file.Paths;
@@ -20,12 +19,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.io.TempDir;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.doThrow;
+import com.example.asignaciones.dto.Status;
 import com.example.asignaciones.models.Estado;
-import com.example.asignaciones.entity.Status;
 import com.example.asignaciones.models.OrdenDTO;
+import com.example.asignaciones.dto.AsignacionDTO;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
-import com.example.asignaciones.entity.Asignacion;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.mock.web.MockMultipartFile;
 import com.example.asignaciones.models.ConductoresDTO;
@@ -101,14 +100,14 @@ public class AsignacionServiceTest {
 
     @Test
     void listar_DebeRetornarAsignaciones() {
-        List<Asignacion> asignaciones = List.of(
-                new Asignacion(),
-                new Asignacion()
+        List<AsignacionDTO> asignaciones = List.of(
+                new AsignacionDTO(),
+                new AsignacionDTO()
         );
 
         when(repository.findAll()).thenReturn(asignaciones);
 
-        List<Asignacion> resultado = service.listar();
+        List<AsignacionDTO> resultado = service.listar();
 
         assertEquals(2, resultado.size());
         assertSame(asignaciones, resultado);
@@ -120,7 +119,7 @@ public class AsignacionServiceTest {
     void listar_DebeRetornarListaVacia() {
         when(repository.findAll()).thenReturn(Collections.emptyList());
 
-        List<Asignacion> resultado = service.listar();
+        List<AsignacionDTO> resultado = service.listar();
 
         assertNotNull(resultado);
         assertTrue(resultado.isEmpty());
@@ -132,77 +131,122 @@ public class AsignacionServiceTest {
     void asignar_PdfNulo_DebeLanzarExcepcion() {
         IllegalArgumentException exception = assertThrows(
                 IllegalArgumentException.class,
-                () -> service.asignar("orden-1", "conductor-1", null, imagen)
+                () -> service.asignar(
+                        "orden-1", "conductor-1", null, imagen
+                )
         );
 
         assertEquals("El PDF es obligatorio", exception.getMessage());
 
-        verifyNoInteractions(ordenResilience, conductorResilience, repository);
+        verifyNoInteractions(
+                ordenResilience,
+                conductorResilience,
+                repository
+        );
     }
 
     @Test
     void asignar_PdfVacio_DebeLanzarExcepcion() {
         MockMultipartFile archivoVacio = new MockMultipartFile(
-                "archivo", "documento.pdf", "application/pdf", new byte[0]
+                "archivo",
+                "documento.pdf",
+                "application/pdf",
+                new byte[0]
         );
 
-        assertThrows(
+        IllegalArgumentException exception = assertThrows(
                 IllegalArgumentException.class,
                 () -> service.asignar(
                         "orden-1", "conductor-1", archivoVacio, imagen
                 )
         );
 
-        verifyNoInteractions(ordenResilience, conductorResilience, repository);
+        assertEquals("El PDF es obligatorio", exception.getMessage());
+
+        verifyNoInteractions(
+                ordenResilience,
+                conductorResilience,
+                repository
+        );
     }
 
     @Test
     void asignar_PdfFormatoIncorrecto_DebeLanzarExcepcion() {
         MockMultipartFile archivo = new MockMultipartFile(
-                "archivo", "documento.txt", "text/plain",
+                "archivo",
+                "documento.txt",
+                "text/plain",
                 "contenido".getBytes()
         );
 
         IllegalArgumentException exception = assertThrows(
                 IllegalArgumentException.class,
-                () -> service.asignar("orden-1", "conductor-1", archivo, imagen)
+                () -> service.asignar(
+                        "orden-1", "conductor-1", archivo, imagen
+                )
         );
 
-        assertEquals("El archivo debe ser PDF", exception.getMessage());
+        assertEquals(
+                "Solo se permiten archivos PDF",
+                exception.getMessage()
+        );
 
-        verifyNoInteractions(ordenResilience, conductorResilience, repository);
+        verifyNoInteractions(
+                ordenResilience,
+                conductorResilience,
+                repository
+        );
     }
 
     @Test
     void asignar_ImagenNula_DebeLanzarExcepcion() {
-        assertThrows(
+        IllegalArgumentException exception = assertThrows(
                 IllegalArgumentException.class,
-                () -> service.asignar("orden-1", "conductor-1", pdf, null)
+                () -> service.asignar(
+                        "orden-1", "conductor-1", pdf, null
+                )
         );
 
-        verifyNoInteractions(ordenResilience, conductorResilience, repository);
+        assertEquals("La imagen es obligatoria", exception.getMessage());
+
+        verifyNoInteractions(
+                ordenResilience,
+                conductorResilience,
+                repository
+        );
     }
 
     @Test
     void asignar_ImagenVacia_DebeLanzarExcepcion() {
         MockMultipartFile imagenVacia = new MockMultipartFile(
-                "imagen", "imagen.png", "image/png", new byte[0]
+                "imagen",
+                "imagen.png",
+                "image/png",
+                new byte[0]
         );
 
-        assertThrows(
+        IllegalArgumentException exception = assertThrows(
                 IllegalArgumentException.class,
                 () -> service.asignar(
                         "orden-1", "conductor-1", pdf, imagenVacia
                 )
         );
 
-        verifyNoInteractions(ordenResilience, conductorResilience, repository);
+        assertEquals("La imagen es obligatoria", exception.getMessage());
+
+        verifyNoInteractions(
+                ordenResilience,
+                conductorResilience,
+                repository
+        );
     }
 
     @Test
     void asignar_ImagenFormatoIncorrecto_DebeLanzarExcepcion() {
         MockMultipartFile imagenIncorrecta = new MockMultipartFile(
-                "imagen", "imagen.gif", "image/gif",
+                "imagen",
+                "imagen.gif",
+                "image/gif",
                 "contenido".getBytes()
         );
 
@@ -213,14 +257,20 @@ public class AsignacionServiceTest {
                 )
         );
 
-        assertEquals("La imagen debe ser PNG o JPG", exception.getMessage());
+        assertEquals(
+                "Solo se permiten imágenes con formato PNG o JPG",
+                exception.getMessage()
+        );
 
-        verifyNoInteractions(ordenResilience, conductorResilience, repository);
+        verifyNoInteractions(
+                ordenResilience,
+                conductorResilience,
+                repository
+        );
     }
 
     @Test
     void asignar_NombreImagenInvalido_DebeLanzarExcepcion() {
-
         MockMultipartFile imagenInvalida = new MockMultipartFile(
                 "imagen",
                 "imagen.gif",
@@ -246,7 +296,9 @@ public class AsignacionServiceTest {
 
         verify(ordenResilience).buscar("orden-1");
         verify(conductorResilience).buscar("conductor-1");
-        verify(repository, never()).save(any());
+
+        verify(repository, never()).save(any(AsignacionDTO.class));
+        verify(ordenResilience, never()).actualizar(any());
         verify(conductorResilience, never()).actualizar(any());
     }
 
@@ -256,14 +308,17 @@ public class AsignacionServiceTest {
 
         EntityNotFoundException exception = assertThrows(
                 EntityNotFoundException.class,
-                () -> service.asignar("orden-1", "conductor-1", pdf, imagen)
+                () -> service.asignar(
+                        "orden-1", "conductor-1", pdf, imagen
+                )
         );
 
         assertEquals("La orden no existe", exception.getMessage());
 
         verify(ordenResilience).buscar("orden-1");
         verifyNoInteractions(conductorResilience);
-        verify(repository, never()).save(any());
+
+        verify(repository, never()).save(any(AsignacionDTO.class));
     }
 
     @Test
@@ -274,16 +329,20 @@ public class AsignacionServiceTest {
 
         IllegalArgumentException exception = assertThrows(
                 IllegalArgumentException.class,
-                () -> service.asignar("orden-1", "conductor-1", pdf, imagen)
+                () -> service.asignar(
+                        "orden-1", "conductor-1", pdf, imagen
+                )
         );
 
         assertEquals(
-                "La orden no está disponible para asignación",
+                "Esta orden ya esta asignada",
                 exception.getMessage()
         );
 
+        verify(ordenResilience).buscar("orden-1");
         verifyNoInteractions(conductorResilience);
-        verify(repository, never()).save(any());
+
+        verify(repository, never()).save(any(AsignacionDTO.class));
     }
 
     @Test
@@ -293,7 +352,9 @@ public class AsignacionServiceTest {
 
         IllegalArgumentException exception = assertThrows(
                 IllegalArgumentException.class,
-                () -> service.asignar("orden-1", "conductor-1", pdf, imagen)
+                () -> service.asignar(
+                        "orden-1", "conductor-1", pdf, imagen
+                )
         );
 
         assertEquals(
@@ -301,7 +362,8 @@ public class AsignacionServiceTest {
                 exception.getMessage()
         );
 
-        verify(repository, never()).save(any());
+        verify(repository, never()).save(any(AsignacionDTO.class));
+        verify(ordenResilience, never()).actualizar(any());
         verify(conductorResilience, never()).actualizar(any());
     }
 
@@ -310,11 +372,14 @@ public class AsignacionServiceTest {
         conductor.setActivo("false");
 
         when(ordenResilience.buscar("orden-1")).thenReturn(orden);
-        when(conductorResilience.buscar("conductor-1")).thenReturn(conductor);
+        when(conductorResilience.buscar("conductor-1"))
+                .thenReturn(conductor);
 
         IllegalArgumentException exception = assertThrows(
                 IllegalArgumentException.class,
-                () -> service.asignar("orden-1", "conductor-1", pdf, imagen)
+                () -> service.asignar(
+                        "orden-1", "conductor-1", pdf, imagen
+                )
         );
 
         assertEquals(
@@ -322,29 +387,28 @@ public class AsignacionServiceTest {
                 exception.getMessage()
         );
 
-        verify(repository, never()).save(any());
+        verify(repository, never()).save(any(AsignacionDTO.class));
+        verify(ordenResilience, never()).actualizar(any());
         verify(conductorResilience, never()).actualizar(any());
     }
 
     @Test
-    void asignar_DatosCorrectos_DebeGuardarAsignacionYActualizarConductor()
+    void asignar_DatosCorrectos_DebeGuardarAsignacionYActualizarDatos()
             throws IOException {
 
         when(ordenResilience.buscar("orden-1")).thenReturn(orden);
         when(conductorResilience.buscar("conductor-1"))
                 .thenReturn(conductor);
 
-        when(repository.save(any(Asignacion.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
-
-        Asignacion resultado = service.asignar(
+        AsignacionDTO resultado = service.asignar(
                 "orden-1", "conductor-1", pdf, imagen
         );
 
         assertNotNull(resultado);
+
         assertEquals("orden-1", resultado.getIdOrden());
-        assertEquals("conductor-1", resultado.getIdConductor());
-        assertEquals(Status.ASIGNADO, resultado.getEstado());
+        assertEquals("conductor-1", resultado.getConductor());
+        assertEquals(Status.ASIGNADO, resultado.getStatus());
 
         assertTrue(resultado.getArchivo().endsWith(".pdf"));
         assertTrue(resultado.getImagen().endsWith(".png"));
@@ -357,11 +421,12 @@ public class AsignacionServiceTest {
                 Paths.get(URI.create(resultado.getImagen()))
         ));
 
+        assertEquals(Estado.EN_TRANSITO, orden.getEstado());
         assertEquals("0", conductor.getActivo());
 
-        verify(ordenResilience).buscar("orden-1");
-        verify(conductorResilience).buscar("conductor-1");
-        verify(repository).save(any(Asignacion.class));
+        verify(repository).save(any(AsignacionDTO.class));
+
+        verify(ordenResilience).actualizar(orden);
         verify(conductorResilience).actualizar(conductor);
     }
 
@@ -370,7 +435,9 @@ public class AsignacionServiceTest {
             throws IOException {
 
         MockMultipartFile imagenJpg = new MockMultipartFile(
-                "imagen", "conductor.JPG", "image/jpeg",
+                "imagen",
+                "conductor.JPG",
+                "image/jpeg",
                 "contenido".getBytes()
         );
 
@@ -378,28 +445,53 @@ public class AsignacionServiceTest {
         when(conductorResilience.buscar("conductor-1"))
                 .thenReturn(conductor);
 
-        when(repository.save(any(Asignacion.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
-
-        Asignacion resultado = service.asignar(
+        AsignacionDTO resultado = service.asignar(
                 "orden-1", "conductor-1", pdf, imagenJpg
         );
 
         assertTrue(resultado.getImagen().endsWith(".jpg"));
+
         assertTrue(Files.exists(
                 Paths.get(URI.create(resultado.getImagen()))
         ));
+
+        verify(repository).save(any(AsignacionDTO.class));
+        verify(ordenResilience).actualizar(orden);
+        verify(conductorResilience).actualizar(conductor);
     }
 
     @Test
-    void asignar_ErrorAlActualizarConductor_DebePropagarExcepcion() {
-
+    void asignar_ErrorAlActualizarOrden_DebePropagarExcepcion() {
         when(ordenResilience.buscar("orden-1")).thenReturn(orden);
         when(conductorResilience.buscar("conductor-1"))
                 .thenReturn(conductor);
 
-        when(repository.save(any(Asignacion.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
+        doThrow(new RuntimeException("Error al actualizar orden"))
+                .when(ordenResilience).actualizar(orden);
+
+        RuntimeException exception = assertThrows(
+                RuntimeException.class,
+                () -> service.asignar(
+                        "orden-1", "conductor-1", pdf, imagen
+                )
+        );
+
+        assertEquals(
+                "Error al actualizar orden",
+                exception.getMessage()
+        );
+
+        verify(repository).save(any(AsignacionDTO.class));
+        verify(ordenResilience).actualizar(orden);
+
+        verify(conductorResilience, never()).actualizar(any());
+    }
+
+    @Test
+    void asignar_ErrorAlActualizarConductor_DebePropagarExcepcion() {
+        when(ordenResilience.buscar("orden-1")).thenReturn(orden);
+        when(conductorResilience.buscar("conductor-1"))
+                .thenReturn(conductor);
 
         doThrow(new RuntimeException("Error al actualizar conductor"))
                 .when(conductorResilience).actualizar(conductor);
@@ -416,21 +508,42 @@ public class AsignacionServiceTest {
                 exception.getMessage()
         );
 
-        verify(repository).save(any(Asignacion.class));
+        assertEquals(Estado.EN_TRANSITO, orden.getEstado());
+        assertEquals("0", conductor.getActivo());
+
+        verify(repository).save(any(AsignacionDTO.class));
+        verify(ordenResilience).actualizar(orden);
         verify(conductorResilience).actualizar(conductor);
     }
 
     @Test
     void obtenerRelacion_AsignacionInexistente_DebeRetornarError() {
         when(repository.findByIdOrden("orden-1"))
-                .thenReturn(Optional.empty());
+                .thenReturn(Collections.emptyList());
 
         Map<String, Object> resultado =
                 service.obtenerRelacion("orden-1");
 
         assertTrue(resultado.containsKey("error"));
+
         assertEquals(
-                "No existe una asignación para la orden orden-1",
+                "No existe una asignación para esta orden",
+                resultado.get("error")
+        );
+
+        verify(repository).findByIdOrden("orden-1");
+        verifyNoInteractions(ordenResilience, conductorResilience);
+    }
+
+    @Test
+    void obtenerRelacion_RepositorioRetornaNull_DebeRetornarError() {
+        when(repository.findByIdOrden("orden-1")).thenReturn(null);
+
+        Map<String, Object> resultado =
+                service.obtenerRelacion("orden-1");
+
+        assertEquals(
+                "No existe una asignación para esta orden",
                 resultado.get("error")
         );
 
@@ -439,12 +552,12 @@ public class AsignacionServiceTest {
 
     @Test
     void obtenerRelacion_OrdenInexistente_DebeRetornarMensaje() {
-        Asignacion asignacion = new Asignacion();
+        AsignacionDTO asignacion = new AsignacionDTO();
         asignacion.setIdOrden("orden-1");
-        asignacion.setIdConductor("conductor-1");
+        asignacion.setConductor("conductor-1");
 
         when(repository.findByIdOrden("orden-1"))
-                .thenReturn(Optional.of(asignacion));
+                .thenReturn(List.of(asignacion));
 
         when(ordenResilience.buscar("orden-1")).thenReturn(null);
         when(conductorResilience.buscar("conductor-1"))
@@ -454,18 +567,26 @@ public class AsignacionServiceTest {
                 service.obtenerRelacion("orden-1");
 
         assertSame(asignacion, resultado.get("Asignación"));
-        assertEquals("No se encontró la orden", resultado.get("Orden"));
+
+        assertEquals(
+                "No se encontró la orden",
+                resultado.get("Orden")
+        );
+
         assertSame(conductor, resultado.get("Conductor"));
+
+        verify(ordenResilience).buscar("orden-1");
+        verify(conductorResilience).buscar("conductor-1");
     }
 
     @Test
     void obtenerRelacion_ConductorInexistente_DebeRetornarMensaje() {
-        Asignacion asignacion = new Asignacion();
+        AsignacionDTO asignacion = new AsignacionDTO();
         asignacion.setIdOrden("orden-1");
-        asignacion.setIdConductor("conductor-1");
+        asignacion.setConductor("conductor-1");
 
         when(repository.findByIdOrden("orden-1"))
-                .thenReturn(Optional.of(asignacion));
+                .thenReturn(List.of(asignacion));
 
         when(ordenResilience.buscar("orden-1")).thenReturn(orden);
         when(conductorResilience.buscar("conductor-1")).thenReturn(null);
@@ -475,20 +596,24 @@ public class AsignacionServiceTest {
 
         assertSame(asignacion, resultado.get("Asignación"));
         assertSame(orden, resultado.get("Orden"));
+
         assertEquals(
                 "No se encontró el conductor",
                 resultado.get("Conductor")
         );
+
+        verify(ordenResilience).buscar("orden-1");
+        verify(conductorResilience).buscar("conductor-1");
     }
 
     @Test
     void obtenerRelacion_DatosCorrectos_DebeRetornarTodaLaInformacion() {
-        Asignacion asignacion = new Asignacion();
+        AsignacionDTO asignacion = new AsignacionDTO();
         asignacion.setIdOrden("orden-1");
-        asignacion.setIdConductor("conductor-1");
+        asignacion.setConductor("conductor-1");
 
         when(repository.findByIdOrden("orden-1"))
-                .thenReturn(Optional.of(asignacion));
+                .thenReturn(List.of(asignacion));
 
         when(ordenResilience.buscar("orden-1")).thenReturn(orden);
         when(conductorResilience.buscar("conductor-1"))
@@ -498,6 +623,7 @@ public class AsignacionServiceTest {
                 service.obtenerRelacion("orden-1");
 
         assertEquals(3, resultado.size());
+
         assertSame(asignacion, resultado.get("Asignación"));
         assertSame(orden, resultado.get("Orden"));
         assertSame(conductor, resultado.get("Conductor"));

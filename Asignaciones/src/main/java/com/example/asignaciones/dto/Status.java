@@ -1,4 +1,4 @@
-package com.example.asignaciones.entity;
+package com.example.asignaciones.dto;
 
 public enum Status {
     ASIGNADO, NO_ASIGNADO

@@ -25,4 +25,17 @@ public class OrdenResilience {
     public OrdenDTO fallbackBuscar(String idOrden, Exception e) {
         throw new RuntimeException("El servicio de Ordenes no esta disponible");
     }
+
+    @CircuitBreaker(name = "ordenService", fallbackMethod = "fallbackActualizar")
+    public void actualizar(OrdenDTO conductor){
+        try{
+            ordenFeign.actualizar(conductor);
+        }catch (FeignException.NotFound s){
+            throw new RuntimeException("Error al actualizar");
+        }
+    }
+
+    public void fallbackActualizar(OrdenDTO conductor, Exception e) {
+        throw new RuntimeException("El servicio de Conductores no esta disponible");
+    }
 }

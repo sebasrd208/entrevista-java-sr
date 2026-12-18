@@ -22,7 +22,7 @@ paths:
         required: true
         schema:
           type: string
-      - name: idConductor
+      - name: nombre
         in: query
         required: true
         schema:
