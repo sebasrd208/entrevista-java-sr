@@ -30,7 +30,7 @@ public class UsuarioService implements UserDetailsService {
         List<UsuarioDTO> usuarios = repository.findAll();
         log.info("Consulta de usuarios completada. Registros encontrados: {}",
                 usuarios.size());
-        return repository.findAll();
+        return usuarios;
     }
 
     @Transactional(readOnly = true)

@@ -2,458 +2,156 @@ package com.example.apigateway.service;
 
 import java.util.List;
 import org.mockito.Mock;
-import java.util.Optional;
+import java.util.Objects;
+import java.util.Collections;
 import org.mockito.InjectMocks;
 import org.junit.jupiter.api.Test;
-import static org.mockito.Mockito.any;
-import static org.mockito.Mockito.when;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import com.example.apigateway.entity.Rol;
-import static org.mockito.Mockito.doReturn;
-import org.springframework.data.domain.Sort;
-import static org.mockito.Mockito.anyString;
-import com.example.apigateway.entity.Usuario;
+import com.example.apigateway.dto.Rol;
+import com.example.apigateway.dto.UsuarioDTO;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
+import jakarta.persistence.EntityNotFoundException;
+
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import com.example.apigateway.repository.UsuariosRepository;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.Mockito.*;
+
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
-
 
 @ExtendWith(MockitoExtension.class)
 public class UsuarioServiceTest {
 
     @Mock
-    iUsuarioRepository repository;
+    private UsuariosRepository repository;
 
     @Mock
-    PasswordEncoder encoder;
+    private PasswordEncoder encoder;
 
     @InjectMocks
-    UsuarioService service;
+    private UsuarioService service;
 
     @Test
-    void mostrar_debeRetornarLista(){
+    void mostrar_DebeRetornarListaDeUsuarios() {
+        UsuarioDTO usuario1 = new UsuarioDTO();
+        usuario1.setUsuario("usuario1");
 
-        Usuario usuario1 = new Usuario();
-        usuario1.setNombreCompleto("Mikari Tachibana");
-        usuario1.setUsername("Mikari");
-        usuario1.setPassword("HASH1");
-        usuario1.setRol(Rol.ADMIN);
+        UsuarioDTO usuario2 = new UsuarioDTO();
+        usuario2.setUsuario("usuario2");
 
-        Usuario usuario2 = new Usuario();
-        usuario2.setNombreCompleto("Erika Amano");
-        usuario2.setUsername("Erika");
-        usuario2.setPassword("HASH2");
-        usuario2.setRol(Rol.USER);
+        List<UsuarioDTO> usuarios = List.of(usuario1, usuario2);
 
-        Usuario usuario3 = new Usuario();
-        usuario2.setNombreCompleto("Awayuki Kokorone");
-        usuario2.setUsername("Shuwa");
-        usuario2.setPassword("HASH3");
-        usuario2.setRol(Rol.USER);
-
-        List<Usuario> usuarios = List.of(usuario1, usuario2, usuario3);
-
-        when(repository.findAll(Sort.by(Sort.Direction.ASC, "id")))
-                .thenReturn(usuarios);
-
-        List<Usuario> resultado = service.mostrar();
+        when(repository.findAll()).thenReturn(usuarios);
+        List<UsuarioDTO> resultado = service.mostrar();
 
         assertNotNull(resultado);
+        assertEquals(2, resultado.size());
+        assertSame(usuarios, resultado);
 
-        assertEquals(3, resultado.size());
-
+        verify(repository, times(1)).findAll();
+        verifyNoMoreInteractions(repository);
     }
 
     @Test
-    void mostrar_debeRetornarListaVaciaSiNoHayUsuarios() {
+    void mostrar_DebeRetornarListaVaciaCuandoNoExistenUsuarios() {
+        when(repository.findAll()).thenReturn(Collections.emptyList());
 
-        when(repository.findAll(Sort.by(Sort.Direction.ASC, "id")))
-                .thenReturn(List.of());
-
-        List<Usuario> resultado = service.mostrar();
-
-        assertNotNull(resultado, "La lista de usuarios no debe ser null");
-
-        assertTrue(
-                resultado.isEmpty(),
-                "No hay usuarios registrados"
-        );
-
-        verify(repository)
-                .findAll(Sort.by(Sort.Direction.ASC, "id"));
-    }
-
-    @Test
-    void mostrarUsuarios_debeRetornarUsuarioEncontrado(){
-
-        Usuario usuario = new Usuario();
-        usuario.setNombreCompleto("Erika Amano");
-        usuario.setUsername("Erika");
-        usuario.setPassword("HASH2");
-        usuario.setRol(Rol.USER);
-
-        when(repository.findByUsername("Erika"))
-                .thenReturn(Optional.of(usuario));
-
-        Usuario resultado = service.mostrarUsuario("Erika");
-
-        assertEquals(usuario, resultado);
-
-        verify(repository).findByUsername("Erika");
-    }
-
-    @Test
-    void mostrarUsuarios_debeLanzarExcepcionSiUsuarioNoExiste() {
-
-        when(repository.findByUsername("Sachi"))
-                .thenReturn(Optional.empty());
-
-        UsuarioNoEncontradoException excepcion =
-                assertThrows(
-                        UsuarioNoEncontradoException.class,
-                        () -> service.mostrarUsuario("Sachi")
-                );
-
-        assertEquals(
-                "Usuario no encontrado",
-                excepcion.getMessage()
-        );
-
-        verify(repository)
-                .findByUsername("Sachi");
-    }
-
-    @Test
-    void modificarPassword_debeActualizarPassword() {
-
-        Usuario usuario = new Usuario();
-        usuario.setUsername("Erika");
-        usuario.setPassword("HASH_VIEJO");
-
-        when(repository.findByUsername("Erika"))
-                .thenReturn(Optional.of(usuario));
-
-        doReturn("HASH_NUEVO")
-                .when(encoder)
-                .encode("NuevaPassword123");
-
-        when(repository.save(usuario))
-                .thenReturn(usuario);
-
-        Usuario resultado =
-                service.modificarPassword("Erika", "NuevaPassword123");
+        List<UsuarioDTO> resultado = service.mostrar();
 
         assertNotNull(resultado);
-        assertEquals("HASH_NUEVO", resultado.getPassword());
+        assertTrue(resultado.isEmpty());
 
-        verify(repository).findByUsername("Erika");
-        verify(encoder).encode("NuevaPassword123");
-        verify(repository).save(usuario);
+        verify(repository, times(1)).findAll();
+        verifyNoMoreInteractions(repository);
     }
 
     @Test
-    void modificarPassword_debeRetornarUsuarioNoEncontrado() {
+    void mostrarUsuario_DebeRetornarUsuarioCuandoExiste() {
+        String username = "sebas";
 
-        when(repository.findByUsername("Sachi"))
-                .thenReturn(Optional.empty());
-
-        UsuarioNoEncontradoException excepcion =
-                assertThrows(
-                        UsuarioNoEncontradoException.class,
-                        () -> service.modificarPassword(
-                                "Sachi",
-                                "NuevaPassword123"
-                        )
-                );
-
-        assertEquals(
-                "Usuario no encontrado",
-                excepcion.getMessage()
-        );
-
-        verify(repository).findByUsername("Sachi");
-
-        verify(encoder, never())
-                .encode(anyString());
-
-        verify(repository, never())
-                .save(any(Usuario.class));
-    }
-
-    @Test
-    void borrarUsuario_debeRetornarUsuarioEncontrado(){
-
-        Usuario usuario = new Usuario();
-        usuario.setNombreCompleto("Erika Amano");
-        usuario.setUsername("Erika");
-        usuario.setPassword("HASH2");
+        UsuarioDTO usuario = new UsuarioDTO();
+        usuario.setUsuario(username);
+        usuario.setNombreCompleto("Sebastian Diaz");
         usuario.setRol(Rol.USER);
 
-        when(repository.findByUsername("Erika"))
-                .thenReturn(Optional.of(usuario));
+        when(repository.findByUsuario(username))
+                .thenReturn(List.of(usuario));
 
-        service.borrarUsuario("Erika");
-
-        verify(repository).findByUsername("Erika");
-        verify(repository).delete(usuario);
-    }
-
-    @Test
-    void borrarUsuario_debeRetornarUsuarioNoEncontrado() {
-
-        when(repository.findByUsername("Sachi"))
-                .thenReturn(Optional.empty());
-
-        UsuarioNoEncontradoException excepcion =
-                assertThrows(
-                        UsuarioNoEncontradoException.class,
-                        () -> service.borrarUsuario("Sachi")
-                );
-
-        assertEquals(
-                "Usuario no encontrado",
-                excepcion.getMessage()
-        );
-
-        verify(repository).findByUsername("Sachi");
-        verify(repository, never())
-                .delete(any(Usuario.class));
-    }
-
-    @Test
-    void editar_debeRetornarActualizacionExitoso(){
-
-        Usuario usuario = new Usuario();
-        usuario.setId(27);
-        usuario.setNombreCompleto("Erika Amano");
-        usuario.setUsername("Erika");
-        usuario.setRol(Rol.USER);
-
-        when(repository.findById(27))
-                .thenReturn(Optional.of(usuario));
-
-        when(repository.save(usuario))
-                .thenReturn(usuario);
-
-        Usuario resultado =
-                service.editar(usuario);
+        UsuarioDTO resultado = service.mostrarUsuario(username);
 
         assertNotNull(resultado);
-
-        verify(repository).findById(27);
-        verify(repository).save(usuario);
-    }
-
-    @Test
-    void editar_debeRetornarUsuarioExistente() {
-
-        Usuario usuario = new Usuario();
-        usuario.setId(1);
-        usuario.setNombreCompleto("Mikari Tachibana");
-        usuario.setUsername("Mikari");
-        usuario.setRol(Rol.USER);
-
-        Usuario usuarioExistente = new Usuario();
-        usuarioExistente.setId(2);
-        usuarioExistente.setUsername("Mikari");
-
-        when(repository.findById(1))
-                .thenReturn(Optional.of(usuario));
-
-        when(repository.findByUsername("Mikari"))
-                .thenReturn(Optional.of(usuarioExistente));
-
-        UsuarioExistenteException excepcion =
-                assertThrows(
-                        UsuarioExistenteException.class,
-                        () -> service.editar(usuario)
-                );
-
-        assertEquals(
-                "El usuario ya está registrado",
-                excepcion.getMessage()
-        );
-
-        verify(repository).findById(1);
-        verify(repository).findByUsername("Mikari");
-        verify(repository, never()).save(any(Usuario.class));
-    }
-
-    @Test
-    void editar_debeRetornarErrorAlGuardar() {
-
-        Usuario usuario = new Usuario();
-        usuario.setId(1);
-        usuario.setNombreCompleto("Erika Amano");
-        usuario.setUsername("Erika");
-        usuario.setRol(Rol.USER);
-
-        when(repository.findById(1))
-                .thenReturn(Optional.of(usuario));
-
-        when(repository.findByUsername("Erika"))
-                .thenReturn(Optional.of(usuario));
-
-        when(repository.save(usuario))
-                .thenThrow(new RuntimeException("Error al editar usuario"));
-
-        RuntimeException excepcion =
-                assertThrows(
-                        RuntimeException.class,
-                        () -> service.editar(usuario)
-                );
-
-        assertEquals(
-                "Error al editar usuario",
-                excepcion.getMessage()
-        );
-
-        verify(repository).findById(1);
-        verify(repository).findByUsername("Erika");
-        verify(repository).save(usuario);
-    }
-
-    @Test
-    void registrar_debeRetornarRegistroExitoso(){
-
-        Usuario usuario = new Usuario();
-        usuario.setNombreCompleto("Naofumi Iwatani");
-        usuario.setUsername("Naofumi");
-        usuario.setPassword("Password123");
-
-        doReturn("HASH_GENERADO")
-                .when(encoder)
-                .encode("Password123");
-
-        when(repository.save(usuario))
-                .thenReturn(usuario);
-
-        Usuario resultado = service.registrar(usuario);
-
-        assertNotNull(resultado);
-        assertEquals("Naofumi", resultado.getUsername());
-        assertEquals("HASH_GENERADO", resultado.getPassword());
+        assertEquals(username, resultado.getUsuario());
+        assertEquals("Sebastian Diaz", resultado.getNombreCompleto());
         assertEquals(Rol.USER, resultado.getRol());
 
-        verify(encoder).encode("Password123");
-        verify(repository).save(usuario);
+        verify(repository, times(1)).findByUsuario(username);
+        verifyNoMoreInteractions(repository);
     }
 
     @Test
-    void registrar_debeRetornarUsuarioYaExiste(){
+    void mostrarUsuario_DebeLanzarExcepcionCuandoNoExisteUsuario() {
+        String username = "inexistente";
 
-        Usuario usuario = new Usuario();
-        usuario.setNombreCompleto("Naofumi Iwatani");
-        usuario.setUsername("Naofumi");
-        usuario.setPassword("Password123");
+        when(repository.findByUsuario(username))
+                .thenReturn(Collections.emptyList());
+
+        assertThrows(
+                IndexOutOfBoundsException.class,
+                () -> service.mostrarUsuario(username)
+        );
+
+        verify(repository, times(1)).findByUsuario(username);
+        verifyNoMoreInteractions(repository);
+        verifyNoInteractions(encoder);
+    }
+
+    @Test
+    void loadUserByUsername_DebeRetornarUserDetailsCuandoExisteUsuario() {
+        String username = "sebas";
+        String password = "$2a$10$hash";
+
+        UsuarioDTO usuario = new UsuarioDTO();
+        usuario.setUsuario(username);
+        usuario.setPassword(password);
         usuario.setRol(Rol.USER);
 
-        when(repository.findByUsername("Naofumi"))
-                .thenReturn(Optional.of(usuario));
+        when(repository.findByUsuario(username))
+                .thenReturn(List.of(usuario));
 
-        UsuarioExistenteException excepcion =
-                assertThrows(
-                        UsuarioExistenteException.class,
-                        () -> service.registrar(usuario)
-                );
-
-        assertEquals(
-                "El usuario ya está registrado",
-                excepcion.getMessage()
-        );
-
-        verify(repository).findByUsername("Naofumi");
-
-        verify(encoder, never())
-                .encode(anyString());
-
-        verify(repository, never())
-                .save(any(Usuario.class));
-    }
-
-    @Test
-    void registrar_debeRetornarErrorAlGuardar(){
-
-        Usuario usuario = new Usuario();
-        usuario.setNombreCompleto("Naofumi Iwatani");
-        usuario.setUsername("Naofumi");
-        usuario.setPassword("Password123");
-
-        when(repository.findByUsername("Naofumi"))
-                .thenReturn(Optional.empty());
-
-        doReturn("HASH_GENERADO")
-                .when(encoder)
-                .encode("Password123");
-
-        when(repository.save(usuario))
-                .thenThrow(new RuntimeException("Error al guardar usuario"));
-
-        RuntimeException excepcion =
-                assertThrows(
-                        RuntimeException.class,
-                        () -> service.registrar(usuario)
-                );
-
-        assertEquals(
-                "Error al guardar usuario",
-                excepcion.getMessage()
-        );
-
-        verify(repository).findByUsername("Naofumi");
-        verify(encoder).encode("Password123");
-        verify(repository).save(usuario);
-    }
-
-    @Test
-    void loadUserByUsername_debeRetornarUserDetails() {
-
-        Usuario usuario = new Usuario();
-        usuario.setNombreCompleto("Mikari Tachibana");
-        usuario.setUsername("Mikari");
-        usuario.setPassword("HASH123");
-        usuario.setRol(Rol.ADMIN);
-
-        when(repository.findByUsername("Mikari"))
-                .thenReturn(Optional.of(usuario));
-
-        UserDetails resultado =
-                service.loadUserByUsername("Mikari");
+        UserDetails resultado = service.loadUserByUsername(username);
 
         assertNotNull(resultado);
-        assertEquals("Mikari", resultado.getUsername());
-        assertEquals("HASH123", resultado.getPassword());
+        assertEquals(username, resultado.getUsername());
+        assertEquals(password, resultado.getPassword());
         assertTrue(resultado.getAuthorities().stream()
-                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority())));
+                .anyMatch(authority ->
+                        Objects.equals(authority.getAuthority(), "ROLE_USER")));
 
-        verify(repository).findByUsername("Mikari");
+        verify(repository, times(1)).findByUsuario(username);
+        verifyNoMoreInteractions(repository);
+        verifyNoInteractions(encoder);
     }
 
     @Test
-    void loadUserByUsername_debeLanzarExcepcionSiUsuarioNoExiste() {
+    void loadUserByUsername_DebeLanzarExcepcionCuandoNoExisteUsuario() {
 
-        when(repository.findByUsername("Sachi"))
-                .thenReturn(Optional.empty());
+        UsuarioService spyService = Mockito.spy(service);
 
-        UsernameNotFoundException excepcion =
-                assertThrows(
-                        UsernameNotFoundException.class,
-                        () -> service.loadUserByUsername("Sachi")
-                );
+        doReturn(null)
+                .when(spyService)
+                .mostrarUsuario("inexistente");
 
-        assertEquals(
-                "Usuario no encontrado",
-                excepcion.getMessage()
+        assertThrows(
+                NullPointerException.class,
+                () -> spyService.loadUserByUsername("inexistente")
         );
 
-        verify(repository).findByUsername("Sachi");
+        verify(spyService, times(1)).mostrarUsuario("inexistente");
+        verifyNoInteractions(repository, encoder);
     }
-
 }

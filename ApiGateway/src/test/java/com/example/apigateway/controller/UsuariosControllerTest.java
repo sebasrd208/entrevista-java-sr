@@ -1,117 +1,116 @@
 package com.example.apigateway.controller;
 
-import com.example.apigateway.entity.Rol;
-import com.example.apigateway.entity.Usuario;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-
 import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
-import static org.mockito.Mockito.doThrow;
+import org.mockito.Mock;
+import java.util.Collections;
+import org.mockito.InjectMocks;
+import org.junit.jupiter.api.Test;
+import com.example.apigateway.dto.Rol;
+import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import org.springframework.http.HttpStatus;
+import com.example.apigateway.dto.UsuarioDTO;
+import org.springframework.http.ResponseEntity;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.junit.jupiter.MockitoExtension;
+import jakarta.persistence.EntityNotFoundException;
+import com.example.apigateway.service.UsuarioService;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 @ExtendWith(MockitoExtension.class)
 public class UsuariosControllerTest {
 
     @Mock
-    UsuarioService service;
+    private UsuarioService service;
 
     @InjectMocks
-    UsuariosController controller;
+    private UsuariosController controller;
 
     @Test
-    void mostrarUsuarios_debeRetornarListaConStatus200() {
+    void mostrarUsuarios_DebeRetornarListaConStatus200() {
+        UsuarioDTO usuario = new UsuarioDTO();
+        usuario.setUsuario("Erick");
 
-        List<Usuario> lista = List.of(new Usuario());
+        List<UsuarioDTO> lista = List.of(usuario);
+
         when(service.mostrar()).thenReturn(lista);
-
         ResponseEntity<?> respuesta = controller.mostrar();
 
         assertEquals(HttpStatus.OK, respuesta.getStatusCode());
-        assertEquals(lista, respuesta.getBody());
+        assertSame(lista, respuesta.getBody());
 
-        verify(service).mostrar();
+        verify(service, times(1)).mostrar();
+        verifyNoMoreInteractions(service);
     }
 
     @Test
-    void mostrar_debeRetornarListaVaciaConStatus200() {
-
-        List<Usuario> lista = List.of();
+    void mostrar_DebeRetornarListaVaciaConStatus200() {
+        List<UsuarioDTO> lista = Collections.emptyList();
 
         when(service.mostrar()).thenReturn(lista);
 
         ResponseEntity<?> respuesta = controller.mostrar();
 
         assertEquals(HttpStatus.OK, respuesta.getStatusCode());
-        assertEquals(lista, respuesta.getBody());
-
         assertNotNull(respuesta.getBody());
+        assertTrue(((List<?>) respuesta.getBody()).isEmpty());
 
-        assertTrue(
-                ((List<?>) respuesta.getBody()).isEmpty(),
-                "La lista está vacía"
+        verify(service, times(1)).mostrar();
+        verifyNoMoreInteractions(service);
+    }
+
+    @Test
+    void buscarUsuario_DebeRetornarUsuarioConStatus200() {
+        String username = "Erick";
+
+        UsuarioDTO usuario = new UsuarioDTO();
+        usuario.setUsuario(username);
+        usuario.setNombreCompleto("Erick Diaz");
+        usuario.setRol(Rol.USER);
+
+        when(service.mostrarUsuario(username)).thenReturn(usuario);
+
+        ResponseEntity<?> respuesta = controller.buscarUsuario(username);
+
+        assertEquals(HttpStatus.OK, respuesta.getStatusCode());
+        assertSame(usuario, respuesta.getBody());
+
+        verify(service, times(1)).mostrarUsuario(username);
+        verifyNoMoreInteractions(service);
+    }
+
+    @Test
+    void buscarUsuario_DebePropagarExcepcionCuandoNoExisteUsuario() {
+        String username = "inexistente";
+
+        when(service.mostrarUsuario(username))
+                .thenThrow(new EntityNotFoundException("Usuario no encontrado"));
+
+        EntityNotFoundException excepcion = assertThrows(
+                EntityNotFoundException.class,
+                () -> controller.buscarUsuario(username)
         );
 
-        verify(service).mostrar();
+        assertEquals("Usuario no encontrado", excepcion.getMessage());
+
+        verify(service, times(1)).mostrarUsuario(username);
+        verifyNoMoreInteractions(service);
     }
 
     @Test
-    void buscarUsuario_debeRetornarUsuarioConStatus200() {
+    void registrar_DebeRetornarCreatedCuandoRegistraCorrectamente() {
+        UsuarioDTO usuario = new UsuarioDTO();
+        usuario.setUsuario("Sebastian");
+        usuario.setNombreCompleto("Sebastian Diaz");
+        usuario.setRol(Rol.USER);
 
-        Usuario dto=new Usuario();
-        String usuario = "Erick";
-
-        when(service.mostrarUsuario(usuario))
-                .thenReturn(dto);
-
-        ResponseEntity<?> respuesta = controller.buscarUsuario(usuario);
-
-        assertEquals(HttpStatus.OK, respuesta.getStatusCode());
-        assertEquals(dto, respuesta.getBody());
-
-        verify(service).mostrarUsuario(usuario);
-    }
-
-    @Test
-    void buscarUsuario_debeRetornarUsuarioNoEncontrado() {
-
-        List<Usuario> lista = List.of();
-
-        when(service.mostrar()).thenReturn(lista);
-
-        ResponseEntity<?> respuesta = controller.mostrar();
-
-        assertEquals(HttpStatus.OK, respuesta.getStatusCode());
-        assertEquals(lista, respuesta.getBody());
-
-        assertNotNull(respuesta.getBody());
-
-        assertTrue(
-                ((List<?>) respuesta.getBody()).isEmpty(),
-                "La lista está vacía"
-        );
-
-        verify(service).mostrar();
-    }
-
-    @Test
-    void registrar_debeRetornarCreatedSiInsertaCorrectamente() {
-
-        Usuario dto = new Usuario();
-        dto.setUsername("Sebastián");
-        dto.setNombreCompleto("Sebastián Díaz");
-        dto.setRol(Rol.USER);
-
-        when(service.registrar(dto))
-                .thenReturn(dto);
-
-        ResponseEntity<?> respuesta = controller.registrar(dto);
+        ResponseEntity<?> respuesta = controller.registrar(usuario);
 
         assertEquals(HttpStatus.CREATED, respuesta.getStatusCode());
         assertEquals(
@@ -119,43 +118,35 @@ public class UsuariosControllerTest {
                 respuesta.getBody()
         );
 
-        verify(service).registrar(dto);
+        verify(service, times(1)).registrar(usuario);
+        verifyNoMoreInteractions(service);
     }
 
     @Test
-    void actualizarPassword_debeRetornarCreatedSiActualizoPasswordCorrectamente() {
-
-        String username = "Sebastián";
+    void actualizarPassword_DebeRetornarOkCuandoActualizaCorrectamente() {
+        String username = "Sebastian";
         String password = "249901";
-
-        Usuario usuario = new Usuario();
-        usuario.setUsername(username);
-        usuario.setPassword(password);
-
-        when(service.modificarPassword(username, password))
-                .thenReturn(usuario);
 
         ResponseEntity<?> respuesta =
                 controller.actualizarPassword(username, password);
 
         assertEquals(HttpStatus.OK, respuesta.getStatusCode());
-
         assertEquals(
-                "{\"Mensaje\":\"Se actualizó la contraseña del usuario " + username + "\"}",
+                "{\"Mensaje\":\"Se actualizó la contraseña del usuario "
+                        + username + "\"}",
                 respuesta.getBody()
         );
 
-        verify(service).modificarPassword(username, password);
+        verify(service, times(1))
+                .modificarPassword(username, password);
+
+        verifyNoMoreInteractions(service);
     }
 
     @Test
-    void actualizar_debeRetornarOkSiActualizaCorrectamente() {
-
-        Usuario usuario = new Usuario();
-        usuario.setUsername("Erika");
-
-        when(service.editar(usuario))
-                .thenReturn(usuario);
+    void actualizar_DebeRetornarOkCuandoActualizaCorrectamente() {
+        UsuarioDTO usuario = new UsuarioDTO();
+        usuario.setUsuario("Erika");
 
         ResponseEntity<?> respuesta = controller.actualizar(usuario);
 
@@ -165,20 +156,15 @@ public class UsuariosControllerTest {
                 respuesta.getBody()
         );
 
-        verify(service).editar(usuario);
+        verify(service, times(1)).editar(usuario);
+        verifyNoMoreInteractions(service);
     }
 
     @Test
-    void eliminar_debeRetornarCreatedSiEliminaCorrectamente() {
-
+    void eliminar_DebeRetornarCreatedCuandoEliminaCorrectamente() {
         String username = "Erika";
 
-        doNothing()
-                .when(service)
-                .borrarUsuario(username);
-
-        ResponseEntity<?> respuesta =
-                controller.eliminar(username);
+        ResponseEntity<?> respuesta = controller.eliminar(username);
 
         assertEquals(HttpStatus.CREATED, respuesta.getStatusCode());
         assertEquals(
@@ -186,7 +172,7 @@ public class UsuariosControllerTest {
                 respuesta.getBody()
         );
 
-        verify(service).borrarUsuario(username);
+        verify(service, times(1)).borrarUsuario(username);
+        verifyNoMoreInteractions(service);
     }
-
 }

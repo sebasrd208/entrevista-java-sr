@@ -22,7 +22,7 @@ public class OrdenService {
         List<OrdenDTO> ordenes = repository.findAll();
         log.info("Consulta de ordenes completada. Registros encontrados: {}",
                 ordenes.size());
-        return repository.findAll();
+        return ordenes;
     }
 
     @Transactional(readOnly = true)

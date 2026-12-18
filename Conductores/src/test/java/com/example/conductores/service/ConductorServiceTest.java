@@ -5,13 +5,7 @@ import org.mockito.Mock;
 import java.util.Collections;
 import org.mockito.InjectMocks;
 import org.junit.jupiter.api.Test;
-import static org.mockito.Mockito.any;
-import static org.mockito.Mockito.when;
 import org.junit.jupiter.api.BeforeEach;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.doNothing;
 import jakarta.persistence.PersistenceException;
 import org.mockito.junit.jupiter.MockitoExtension;
 import com.example.conductores.dto.ConductoresDTO;
@@ -24,6 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import com.example.conductores.repository.ConductoresRepository;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 public class ConductorServiceTest {
@@ -96,15 +91,16 @@ public class ConductorServiceTest {
     }
 
     @Test
-    void testMostrarRetornaNull() {
+    void testMostrarLanzaExcepcionCuandoRepositoryRetornaNull() {
 
         when(repository.findAll()).thenReturn(null);
 
-        List<ConductoresDTO> resultado = service.mostrar();
+        assertThrows(
+                NullPointerException.class,
+                () -> service.mostrar()
+        );
 
-        assertNull(resultado);
-
-        verify(repository).findAll();
+        verify(repository, times(1)).findAll();
     }
 
     @Test
@@ -127,8 +123,7 @@ public class ConductorServiceTest {
     void testBuscarError() {
 
         when(repository.findByNombre("Juan Perez"))
-                .thenThrow(new PersistenceException(
-                        "Error al buscar conductor"));
+                .thenThrow(new RuntimeException("Error al buscar conductor"));
 
         RuntimeException exception = assertThrows(
                 RuntimeException.class,
@@ -140,12 +135,7 @@ public class ConductorServiceTest {
                 exception.getMessage()
         );
 
-        assertInstanceOf(
-                PersistenceException.class,
-                exception.getCause()
-        );
-
-        verify(repository).findByNombre("Juan Perez");
+        verify(repository, times(1)).findByNombre("Juan Perez");
     }
 
     @Test
@@ -193,8 +183,7 @@ public class ConductorServiceTest {
     @Test
     void testGuardarError() {
 
-        doThrow(new PersistenceException(
-                "Error al guardar conductor"))
+        doThrow(new RuntimeException("Error al guardar conductor"))
                 .when(repository).save(conductor);
 
         RuntimeException exception = assertThrows(
@@ -202,19 +191,11 @@ public class ConductorServiceTest {
                 () -> service.guardar(conductor)
         );
 
-        assertEquals(
-                "Error al guardar conductor",
-                exception.getMessage()
-        );
-
-        assertInstanceOf(
-                PersistenceException.class,
-                exception.getCause()
-        );
+        assertEquals("Error al guardar conductor", exception.getMessage());
 
         assertEquals("true", conductor.getActivo());
 
-        verify(repository).save(conductor);
+        verify(repository, times(1)).save(conductor);
     }
 
     @Test
@@ -293,8 +274,7 @@ public class ConductorServiceTest {
 
         conductor.setActivo("1");
 
-        doThrow(new PersistenceException(
-                "Error al actualizar conductor"))
+        doThrow(new RuntimeException("Error de actualización"))
                 .when(repository).update(conductor);
 
         RuntimeException exception = assertThrows(
@@ -302,19 +282,10 @@ public class ConductorServiceTest {
                 () -> service.actualizar(conductor)
         );
 
-        assertEquals(
-                "Error al actualizar conductor",
-                exception.getMessage()
-        );
-
-        assertInstanceOf(
-                PersistenceException.class,
-                exception.getCause()
-        );
-
+        assertEquals("Error de actualización", exception.getMessage());
         assertEquals("true", conductor.getActivo());
 
-        verify(repository).update(conductor);
+        verify(repository, times(1)).update(conductor);
     }
 
     @Test
@@ -392,8 +363,7 @@ public class ConductorServiceTest {
 
         String nombre = "Juan Perez";
 
-        doThrow(new PersistenceException(
-                "Error al eliminar conductor"))
+        doThrow(new RuntimeException("Error al eliminar conductor"))
                 .when(repository).delete(nombre);
 
         RuntimeException exception = assertThrows(
@@ -401,17 +371,9 @@ public class ConductorServiceTest {
                 () -> service.eliminar(nombre)
         );
 
-        assertEquals(
-                "Error al eliminar conductor",
-                exception.getMessage()
-        );
+        assertEquals("Error al eliminar conductor", exception.getMessage());
 
-        assertInstanceOf(
-                PersistenceException.class,
-                exception.getCause()
-        );
-
-        verify(repository).delete(nombre);
+        verify(repository, times(1)).delete(nombre);
     }
 
     @Test

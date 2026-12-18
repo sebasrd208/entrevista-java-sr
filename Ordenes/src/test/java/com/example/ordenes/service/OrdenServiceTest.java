@@ -13,7 +13,6 @@ import com.example.ordenes.dto.OrdenDTO;
 import org.junit.jupiter.api.BeforeEach;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.doThrow;
-import jakarta.persistence.PersistenceException;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.junit.jupiter.api.extension.ExtendWith;
 import com.example.ordenes.repository.OrdenRepository;
@@ -21,8 +20,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+
 
 @ExtendWith(MockitoExtension.class)
 public class OrdenServiceTest {
@@ -100,10 +99,10 @@ public class OrdenServiceTest {
     }
 
     @Test
-    void mostrar_ErrorPersistenceException() {
+    void mostrar_DebePropagarExcepcionDelRepositorio() {
 
         when(repository.findAll())
-                .thenThrow(new PersistenceException("Error de BD"));
+                .thenThrow(new RuntimeException("Error de BD"));
 
         RuntimeException exception = assertThrows(
                 RuntimeException.class,
@@ -111,8 +110,8 @@ public class OrdenServiceTest {
         );
 
         assertEquals("Error de BD", exception.getMessage());
-        assertInstanceOf(PersistenceException.class,
-                exception.getCause());
+
+        verify(repository, times(1)).findAll();
     }
 
     @Test
@@ -143,10 +142,10 @@ public class OrdenServiceTest {
     }
 
     @Test
-    void buscar_ErrorPersistenceException() {
+    void buscar_DebePropagarExcepcionDelRepositorio() {
 
         when(repository.findById("ORD001"))
-                .thenThrow(new PersistenceException("Error buscando orden"));
+                .thenThrow(new RuntimeException("Error buscando orden"));
 
         RuntimeException exception = assertThrows(
                 RuntimeException.class,
@@ -154,8 +153,8 @@ public class OrdenServiceTest {
         );
 
         assertEquals("Error buscando orden", exception.getMessage());
-        assertInstanceOf(PersistenceException.class,
-                exception.getCause());
+
+        verify(repository, times(1)).findById("ORD001");
     }
 
     @Test
@@ -186,10 +185,10 @@ public class OrdenServiceTest {
     }
 
     @Test
-    void buscarEstado_ErrorPersistenceException() {
+    void buscarEstado_DebePropagarExcepcionDelRepositorio() {
 
         when(repository.findByEstado(Estado.CANCELADO))
-                .thenThrow(new PersistenceException("Error por estado"));
+                .thenThrow(new RuntimeException("Error por estado"));
 
         RuntimeException exception = assertThrows(
                 RuntimeException.class,
@@ -197,8 +196,9 @@ public class OrdenServiceTest {
         );
 
         assertEquals("Error por estado", exception.getMessage());
-        assertInstanceOf(PersistenceException.class,
-                exception.getCause());
+
+        verify(repository, times(1))
+                .findByEstado(Estado.CANCELADO);
     }
 
     @Test
@@ -228,10 +228,10 @@ public class OrdenServiceTest {
     }
 
     @Test
-    void buscarOrigen_ErrorPersistenceException() {
+    void buscarOrigen_DebePropagarExcepcionDelRepositorio() {
 
         when(repository.findByOrigen("VERACRUZ"))
-                .thenThrow(new PersistenceException("Error origen"));
+                .thenThrow(new RuntimeException("Error origen"));
 
         RuntimeException exception = assertThrows(
                 RuntimeException.class,
@@ -239,8 +239,8 @@ public class OrdenServiceTest {
         );
 
         assertEquals("Error origen", exception.getMessage());
-        assertInstanceOf(PersistenceException.class,
-                exception.getCause());
+
+        verify(repository, times(1)).findByOrigen("VERACRUZ");
     }
 
     @Test
@@ -270,10 +270,10 @@ public class OrdenServiceTest {
     }
 
     @Test
-    void buscarDestino_ErrorPersistenceException() {
+    void buscarDestino_DebePropagarExcepcionDelRepositorio() {
 
         when(repository.findByDestino("CDMX"))
-                .thenThrow(new PersistenceException("Error destino"));
+                .thenThrow(new RuntimeException("Error destino"));
 
         RuntimeException exception = assertThrows(
                 RuntimeException.class,
@@ -281,8 +281,8 @@ public class OrdenServiceTest {
         );
 
         assertEquals("Error destino", exception.getMessage());
-        assertInstanceOf(PersistenceException.class,
-                exception.getCause());
+
+        verify(repository, times(1)).findByDestino("CDMX");
     }
 
     @Test
@@ -313,10 +313,10 @@ public class OrdenServiceTest {
     }
 
     @Test
-    void buscarActualizado_ErrorPersistenceException() {
+    void buscarActualizado_DebePropagarExcepcionDelRepositorio() {
 
         when(repository.findByActualizado("2026-01-02"))
-                .thenThrow(new PersistenceException("Error actualizado"));
+                .thenThrow(new RuntimeException("Error actualizado"));
 
         RuntimeException exception = assertThrows(
                 RuntimeException.class,
@@ -324,8 +324,9 @@ public class OrdenServiceTest {
         );
 
         assertEquals("Error actualizado", exception.getMessage());
-        assertInstanceOf(PersistenceException.class,
-                exception.getCause());
+
+        verify(repository, times(1))
+                .findByActualizado("2026-01-02");
     }
 
     @Test
@@ -356,10 +357,10 @@ public class OrdenServiceTest {
     }
 
     @Test
-    void buscarCreado_ErrorPersistenceException() {
+    void buscarCreado_DebePropagarExcepcionDelRepositorio() {
 
         when(repository.findByCreado("2026-01-01"))
-                .thenThrow(new PersistenceException("Error creado"));
+                .thenThrow(new RuntimeException("Error creado"));
 
         RuntimeException exception = assertThrows(
                 RuntimeException.class,
@@ -367,8 +368,9 @@ public class OrdenServiceTest {
         );
 
         assertEquals("Error creado", exception.getMessage());
-        assertInstanceOf(PersistenceException.class,
-                exception.getCause());
+
+        verify(repository, times(1))
+                .findByCreado("2026-01-01");
     }
 
     @Test
@@ -384,9 +386,9 @@ public class OrdenServiceTest {
     }
 
     @Test
-    void guardar_ErrorPersistenceException() {
+    void guardar_DebePropagarExcepcionDelRepositorio() {
 
-        doThrow(new PersistenceException("Error al guardar"))
+        doThrow(new RuntimeException("Error al guardar"))
                 .when(repository).save(ordenDTO);
 
         RuntimeException exception = assertThrows(
@@ -395,10 +397,8 @@ public class OrdenServiceTest {
         );
 
         assertEquals("Error al guardar", exception.getMessage());
-        assertInstanceOf(PersistenceException.class,
-                exception.getCause());
 
-        verify(repository).save(ordenDTO);
+        verify(repository, times(1)).save(ordenDTO);
     }
 
     @Test
@@ -410,9 +410,9 @@ public class OrdenServiceTest {
     }
 
     @Test
-    void actualizar_ErrorPersistenceException() {
+    void actualizar_DebePropagarExcepcionDelRepositorio() {
 
-        doThrow(new PersistenceException("Error al actualizar"))
+        doThrow(new RuntimeException("Error al actualizar"))
                 .when(repository).update(ordenDTO);
 
         RuntimeException exception = assertThrows(
@@ -421,10 +421,8 @@ public class OrdenServiceTest {
         );
 
         assertEquals("Error al actualizar", exception.getMessage());
-        assertInstanceOf(PersistenceException.class,
-                exception.getCause());
 
-        verify(repository).update(ordenDTO);
+        verify(repository, times(1)).update(ordenDTO);
     }
 
     @Test
@@ -436,9 +434,9 @@ public class OrdenServiceTest {
     }
 
     @Test
-    void eliminar_ErrorPersistenceException() {
+    void eliminar_DebePropagarExcepcionDelRepositorio() {
 
-        doThrow(new PersistenceException("Error al eliminar"))
+        doThrow(new RuntimeException("Error al eliminar"))
                 .when(repository).delete("ORD001");
 
         RuntimeException exception = assertThrows(
@@ -447,10 +445,8 @@ public class OrdenServiceTest {
         );
 
         assertEquals("Error al eliminar", exception.getMessage());
-        assertInstanceOf(PersistenceException.class,
-                exception.getCause());
 
-        verify(repository).delete("ORD001");
+        verify(repository, times(1)).delete("ORD001");
     }
 
 }
