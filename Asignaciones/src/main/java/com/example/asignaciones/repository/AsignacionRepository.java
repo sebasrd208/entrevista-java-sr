@@ -81,7 +81,7 @@ public class AsignacionRepository {
         for (Object resultado : resultados) {
             Object[] columnas = (Object[]) resultado;
             AsignacionDTO dto = new AsignacionDTO();
-            dto.setIdAsignacion(Objects.toString(columnas[0], null));
+            dto.setIdAsignacion(Integer.parseInt(Objects.toString(columnas[0], null)));
             dto.setIdOrden(Objects.toString(columnas[1], null));
             dto.setConductor(Objects.toString(columnas[2], null));
             dto.setArchivo(Objects.toString(columnas[3], null));

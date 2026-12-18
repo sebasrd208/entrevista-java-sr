@@ -1,16 +1,15 @@
 package com.example.ordenes.exception;
 
+import java.util.Map;
+import java.util.HashMap;
+import java.time.LocalDateTime;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.dao.DataAccessException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-
-import java.time.LocalDateTime;
-import java.util.HashMap;
-import java.util.Map;
 
 @Slf4j
 @RestControllerAdvice
@@ -22,7 +21,7 @@ public class GlobalExceptionHandler {
 
         Map<String, String> errores = new HashMap<>();
 
-        e.getBindingResult().getFieldErrors().forEach(error -> {
+        e.getBindingResult().getFieldErrors().forEach(error ->{
             errores.put(error.getField(), error.getDefaultMessage());
             log.error(error.getDefaultMessage());
         });
@@ -67,6 +66,7 @@ public class GlobalExceptionHandler {
         mensaje = mensaje.lines().findFirst().orElse("").trim();
 
         log.error(mensaje);
+
         return ResponseEntity.status(status).body(Map.of(
                 "timestamp", LocalDateTime.now(),
                 "status", status.value(),

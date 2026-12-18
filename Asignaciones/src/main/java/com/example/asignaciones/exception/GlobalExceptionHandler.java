@@ -1,17 +1,15 @@
 package com.example.asignaciones.exception;
 
-import jakarta.persistence.EntityNotFoundException;
+import java.util.Map;
+import java.util.HashMap;
+import java.time.LocalDateTime;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.dao.DataAccessException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-
-import java.time.LocalDateTime;
-import java.util.HashMap;
-import java.util.Map;
 
 @Slf4j
 @RestControllerAdvice
@@ -23,7 +21,7 @@ public class GlobalExceptionHandler {
 
         Map<String, String> errores = new HashMap<>();
 
-        e.getBindingResult().getFieldErrors().forEach(error -> {
+        e.getBindingResult().getFieldErrors().forEach(error ->{
             errores.put(error.getField(), error.getDefaultMessage());
             log.error(error.getDefaultMessage());
         });
@@ -50,26 +48,6 @@ public class GlobalExceptionHandler {
         return crearRespuesta(e, HttpStatus.BAD_REQUEST);
     }
 
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<?> handlerIllegalArgument(
-            IllegalArgumentException e) {
-
-        return crearRespuesta(e, HttpStatus.CONFLICT);
-    }
-
-    @ExceptionHandler(EntityNotFoundException.class)
-    public ResponseEntity<?> handlerNotFound(
-            EntityNotFoundException e) {
-
-        return crearRespuesta(e, HttpStatus.NOT_FOUND);
-    }
-
-    @ExceptionHandler(Exception.class)
-    public ResponseEntity<?> handlerGeneral(Exception e) {
-
-        return crearRespuesta(e, HttpStatus.INTERNAL_SERVER_ERROR);
-    }
-
     private ResponseEntity<?> crearRespuesta(Exception e, HttpStatus status) {
         Throwable causa = e;
         while (causa.getCause() != null) {
@@ -88,6 +66,7 @@ public class GlobalExceptionHandler {
         mensaje = mensaje.lines().findFirst().orElse("").trim();
 
         log.error(mensaje);
+
         return ResponseEntity.status(status).body(Map.of(
                 "timestamp", LocalDateTime.now(),
                 "status", status.value(),

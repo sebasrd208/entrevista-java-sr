@@ -1,105 +1,87 @@
 package com.example.apigateway.service;
 
-import com.example.apigateway.entity.*;
-import com.example.apigateway.exception.UsuarioExistenteException;
-import com.example.apigateway.exception.UsuarioNoEncontradoException;
+import com.example.apigateway.dto.Rol;
+import com.example.apigateway.dto.UsuarioDTO;
+import com.example.apigateway.repository.UsuariosRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Sort;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
-import org.springframework.stereotype.*;
-import com.example.apigateway.repository.*;
-import org.springframework.security.crypto.password.*;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
-import java.util.Optional;
 
+@Slf4j
 @Service
 public class UsuarioService implements UserDetailsService {
 
     @Autowired
-    iUsuarioRepository repository;
+    UsuariosRepository repository;
 
     @Autowired
     PasswordEncoder encoder;
 
-    public List<Usuario> mostrar(){
-        return repository.findAll(Sort.by(Sort.Direction.ASC, "id"));
+    @Transactional(readOnly = true)
+    public List<UsuarioDTO> mostrar(){
+        log.debug("Consultando todos los usuarios...");
+        List<UsuarioDTO> usuarios = repository.findAll();
+        log.info("Consulta de usuarios completada. Registros encontrados: {}",
+                usuarios.size());
+        return repository.findAll();
     }
 
-    public Usuario mostrarUsuario(String username) {
-        return repository.findByUsername(username)
-                .orElseThrow(() -> new UsuarioNoEncontradoException("Usuario no encontrado"));
+    @Transactional(readOnly = true)
+    public UsuarioDTO mostrarUsuario(String username) {
+        log.debug("Buscando usuario por nombre...");
+        List<UsuarioDTO> usuarios = repository.findByUsuario(username);
+        log.info("Consulta de usuario completada");
+        return usuarios.get(0);
     }
 
-    public Usuario modificarPassword(String username, String password){
-        Usuario usuario = repository.findByUsername(username)
-                .orElseThrow(() -> new UsuarioNoEncontradoException("Usuario no encontrado"));
-
+    @Transactional(readOnly = true)
+    public void modificarPassword(String username, String password){
+        log.debug("Buscando usuario...");
+        List<UsuarioDTO> usuarios = repository.findByUsuario(username);
+        UsuarioDTO usuario = usuarios.get(0);
+        log.debug("Actualizando contraseña...");
         usuario.setPassword(encoder.encode(password));
-
-        return repository.save(usuario);
+        repository.updatePassword(usuario);
+        log.info("Contraseña actualizada");
     }
 
-    public void borrarUsuario(String username){
-        Usuario usuario = repository.findByUsername(username)
-                .orElseThrow(() -> new UsuarioNoEncontradoException("Usuario no encontrado"));
-
+    @Transactional(readOnly = true)
+    public void borrarUsuario(String usuario){
+        log.debug("Eliminando usuario...");
         repository.delete(usuario);
-
+        log.info("Usuario eliminado exitosamente");
     }
 
-    public Usuario editar(Usuario usuario) {
-
-        Usuario encontrado = repository.findById(usuario.getId())
-                .orElseThrow(() -> new UsuarioNoEncontradoException("Usuario no encontrado"));
-
-        Optional<Usuario> usuarioExistente =
-                repository.findByUsername(usuario.getUsername());
-
-        if (usuarioExistente.isPresent()
-                && usuarioExistente.get().getId() != encontrado.getId()) {
-
-            throw new UsuarioExistenteException(
-                    "El usuario ya está registrado"
-            );
-        }
-
-        encontrado.setNombreCompleto(usuario.getNombreCompleto());
-        encontrado.setUsername(usuario.getUsername());
-        encontrado.setRol(usuario.getRol());
-
-        return repository.save(encontrado);
+    @Transactional
+    public void editar(UsuarioDTO dto) {
+        log.info("Iniciando actualización de conductor...");
+        repository.update(dto);
+        log.info("Conductor actualizado correctamente");
     }
 
-    public Usuario registrar(Usuario usuario) {
-
-        if (repository.findByUsername(usuario.getUsername()).isPresent()) {
-            throw new UsuarioExistenteException(
-                    "El usuario ya está registrado"
-            );
-        }
-
-        usuario.setPassword(encoder.encode(usuario.getPassword()));
-
-        if(usuario.getRol() == null) {
-            usuario.setRol(Rol.USER);
-        }
-
-        return repository.save(usuario);
+    @Transactional
+    public void registrar(UsuarioDTO dto) {
+        log.info("Iniciando registro de conductor...");
+        dto.setRol(Rol.USER);
+        repository.save(dto);
+        log.info("Conductor registrado correctamente");
     }
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        Usuario usuario = repository.findByUsername(username)
-                .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado"));
+        UsuarioDTO usuario = mostrarUsuario(username);
 
         return User.builder()
-                .username(usuario.getUsername())
+                .username(usuario.getUsuario())
                 .password(usuario.getPassword())
                 .roles(usuario.getRol().name())
                 .build();
     }
-
 }

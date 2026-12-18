@@ -19,12 +19,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import com.example.apigateway.repository.iUsuarioRepository;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import org.springframework.security.core.userdetails.UserDetails;
-import com.example.apigateway.exception.UsuarioExistenteException;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import com.example.apigateway.exception.UsuarioNoEncontradoException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 

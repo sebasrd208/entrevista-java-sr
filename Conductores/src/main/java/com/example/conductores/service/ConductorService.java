@@ -20,51 +20,33 @@ public class ConductorService {
     @Transactional(readOnly = true)
     public List<ConductoresDTO> mostrar() {
         log.debug("Consultando todos los conductores...");
-        try{
-            List<ConductoresDTO> conductores = repository.findAll();
-            log.info("Consulta de conductores completada. Registros encontrados: {}",
-                    conductores.size());
-            return conductores;
-        }catch (PersistenceException s){
-            log.error("Error al consultar los conductores en la base de datos", s);
-            throw new RuntimeException(s.getMessage(), s);
-        }
+        List<ConductoresDTO> conductores = repository.findAll();
+        log.info("Consulta de conductores completada. Registros encontrados: {}",
+                conductores.size());
+        return conductores;
     }
 
     @Transactional(readOnly = true)
     public ConductoresDTO buscar(String nombre) {
         log.debug("Buscando conductor por nombre...");
-        try {
-            List<ConductoresDTO> conductores =
-                    repository.findByNombre(nombre);
+        List<ConductoresDTO> conductores =
+                repository.findByNombre(nombre);
 
-            log.info("Consulta de conductor completada");
-            return conductores.get(0);
-        }catch(PersistenceException s){
-            log.error("Error al buscar conductor", s);
-            throw new RuntimeException(s.getMessage(), s);
-        }
+        log.info("Consulta de conductor completada");
+        return conductores.get(0);
     }
 
     @Transactional
     public void guardar(ConductoresDTO dto) {
         log.info("Iniciando registro de conductor...");
-        try {
-            dto.setActivo(String.valueOf(true));
-            repository.save(dto);
-
-            log.info("Conductor registrado correctamente");
-        }catch(PersistenceException s){
-            log.error("Error al registrar conductor en la base de datos", s);
-            throw new RuntimeException(s.getMessage(), s);
-        }
+        dto.setActivo(String.valueOf(true));
+        repository.save(dto);
+        log.info("Conductor registrado correctamente");
     }
 
     @Transactional
     public void actualizar(ConductoresDTO dto) {
-
         boolean activo;
-
         if ("1".equals(dto.getActivo())) {
             activo = true;
 
@@ -79,25 +61,15 @@ public class ConductorService {
         }
 
         log.info("Iniciando actualización de conductor...");
-        try {
-            dto.setActivo(String.valueOf(activo));
-            repository.update(dto);
-            log.info("Conductor actualizado correctamente");
-        }catch(PersistenceException s){
-            log.error("Error al actualizar conductor en la base de datos", s);
-            throw new RuntimeException(s.getMessage(), s);
-        }
+        dto.setActivo(String.valueOf(activo));
+        repository.update(dto);
+        log.info("Conductor actualizado correctamente");
     }
 
     @Transactional
     public void eliminar(String nombre) {
         log.info("Iniciando eliminación de conductor...");
-        try {
-            repository.delete(nombre);
-            log.info("Conductor eliminado correctamente");
-        }catch(PersistenceException s){
-            log.error("Error al eliminar conductor en la base de datos", s);
-            throw new RuntimeException(s.getMessage(), s);
-        }
+        repository.delete(nombre);
+        log.info("Conductor eliminado correctamente");
     }
 }

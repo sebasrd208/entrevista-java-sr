@@ -5,7 +5,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import com.example.apigateway.service.JWTService;
-import com.example.apigateway.entity.JWTRequestDTO;
+import com.example.apigateway.dto.JWTRequestDTO;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;

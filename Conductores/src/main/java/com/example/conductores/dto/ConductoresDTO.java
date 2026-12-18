@@ -13,6 +13,6 @@ public class ConductoresDTO {
     private String nombre;
     @NotBlank(message = "La licencia es obligatoria", groups = Guardar.class)
     private String licencia;
-    @NotBlank(message = "El estado es obligatorio", groups = {Guardar.class, Actualizar.class})
+    @NotBlank(message = "El estado es obligatorio", groups = Actualizar.class)
     private String activo;
 }

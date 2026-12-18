@@ -16,7 +16,7 @@ import static org.mockito.Mockito.anyCollection;
 import com.example.apigateway.service.JWTService;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.junit.jupiter.api.extension.ExtendWith;
-import com.example.apigateway.entity.JWTRequestDTO;
+import com.example.apigateway.dto.JWTRequestDTO;
 import static org.mockito.Mockito.verifyNoInteractions;
 import org.springframework.security.core.Authentication;
 import static org.junit.jupiter.api.Assertions.assertEquals;

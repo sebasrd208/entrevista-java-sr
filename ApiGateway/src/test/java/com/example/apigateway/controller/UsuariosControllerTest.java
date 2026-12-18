@@ -2,9 +2,6 @@ package com.example.apigateway.controller;
 
 import com.example.apigateway.entity.Rol;
 import com.example.apigateway.entity.Usuario;
-import com.example.apigateway.exception.UsuarioExistenteException;
-import com.example.apigateway.exception.UsuarioNoEncontradoException;
-import com.example.apigateway.service.UsuarioService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
