@@ -4,7 +4,7 @@
 
 Aplicación backend para la gestión de órdenes de transporte de una empresa de movilidad, desarrollada con Java y Spring Boot bajo una arquitectura de microservicios.
 
-El sistema permite administrar órdenes, conductores, asignaciones y usuarios, implementando comunicación entre servicios, seguridad, persistencia de datos y mecanismos de resiliencia.
+El sistema permite administrar órdenes, conductores, asignaciones y usuarios, implementando comunicación entre servicios, persistencia de datos, seguridad, validaciones y mecanismos de resiliencia.
 
 El proyecto fue desarrollado tomando como referencia un examen técnico para Backend Java Senior, incorporando mejoras arquitectónicas y técnicas adicionales.
 
@@ -13,120 +13,179 @@ El proyecto fue desarrollado tomando como referencia un examen técnico para Bac
 El sistema está compuesto por los siguientes microservicios y componentes:
 
 - **DiscoveryServer:** registro y descubrimiento de microservicios mediante Netflix Eureka.
-- **ApiGateway:** punto de entrada para las solicitudes, enrutamiento y gestión de usuarios y seguridad mediante Spring Security.
+- **ApiGateway:** punto de entrada para las solicitudes, enrutamiento, gestión de usuarios y seguridad mediante Spring Security y JWT.
 - **Ordenes:** administración de órdenes de transporte y sus estados.
 - **Conductores:** registro y consulta de conductores.
 - **Asignaciones:** asignación de conductores a órdenes y gestión de archivos adjuntos.
 
 La comunicación entre microservicios se realiza mediante OpenFeign y RestTemplate.
 
+La arquitectura utiliza un API Gateway para centralizar el acceso a los servicios y aplicar mecanismos de autenticación y autorización.
+
 ## 3. Tecnologías utilizadas
 
 ### Backend
-- Java
-- Spring Boot
-- Spring Cloud
-- Spring Cloud Netflix Eureka
-- Spring Cloud Gateway
-- Spring Security
-- Spring Data JPA
-- Hibernate
-- Spring Web
-- OpenFeign
-- RestTemplate
+- Java 21.
+- Spring Boot.
+- Spring Cloud.
+- Spring Cloud Netflix Eureka.
+- Spring Cloud Gateway.
+- Spring Security.
+- Spring Data JPA.
+- Hibernate.
+- Spring Web.
+- OpenFeign.
+- RestTemplate.
 
 ### Persistencia
-- Oracle Database
-- H2 Database
-- PL/SQL
+- Oracle Database.
+- JPA / Hibernate.
+- EntityManager.
+- StoredProcedureQuery.
+- PL/SQL.
 - Paquetes y procedimientos almacenados.
+- Cursores REF_CURSOR.
 
 ### Seguridad y resiliencia
-- Spring Security
-- JWT (JSON Web Token)
-- JJWT
-- Resilience4j
-- Circuit Breaker
+- Spring Security.
+- JWT (JSON Web Token).
+- JJWT.
+- HMAC-SHA256 (HS256).
+- Resilience4j.
+- Circuit Breaker.
 
 ### Documentación y pruebas
-- Springdoc OpenAPI / Swagger
-- JUnit 5
-- Mockito
+- Springdoc OpenAPI.
+- Swagger.
+- JUnit 5.
+- Mockito.
 
 ### Manejo de errores y logs
-- RestControllerAdvice
-- SLF4J
+- RestControllerAdvice.
+- Excepciones personalizadas.
+- SLF4J.
+- Logging mediante la anotación @Slf4j.
 
 ### Herramientas
-- Maven
-- Git
-- Postman
+- Maven.
+- Git.
+- Postman.
+- IntelliJ IDEA.
 
 ## 4. Funcionalidades principales
 
 ### Gestión de órdenes
+
 - Registro y consulta de órdenes.
 - Listado y filtrado de órdenes.
 - Actualización de estados.
 - Validación de transiciones entre estados.
+- Persistencia mediante Oracle Database y procedimientos almacenados.
 
 ### Gestión de conductores
+
 - Registro de conductores.
 - Consulta de conductores activos.
+- Validación de información.
+- Persistencia mediante Oracle Database y procedimientos almacenados.
 
 ### Asignación de órdenes
+
 - Asignación de conductores a órdenes.
 - Validación de disponibilidad del conductor.
 - Validación del estado de la orden.
 - Carga de documentos PDF.
 - Carga de imágenes PNG y JPG.
-- Implementación de Circuit Breaker mediante Resilience4j para mejorar la tolerancia a fallos en la comunicación entre servicios.
+- Implementación de Circuit Breaker mediante Resilience4j para mejorar la tolerancia a fallos durante la comunicación entre servicios.
+- Persistencia mediante Oracle Database y procedimientos almacenados.
 
 ### Gestión de usuarios y seguridad
-- Registro de usuarios sin cuentas predeterminadas.
-- Asignación de roles a los usuarios.
-- Autenticación inicial mediante HTTP Basic Authentication.
-- Generación de tokens JWT mediante JJWT.
-- Firma de tokens utilizando el algoritmo HS256.
+
+La seguridad se implementa mediante Spring Security y JWT, utilizando autenticación y autorización basadas en roles.
+
+Características principales:
+
+- Registro de usuarios y asignación de roles.
+- Autenticación mediante HTTP Basic para solicitar la generación de tokens.
+- Generación de JWT mediante JJWT.
+- Firma de tokens utilizando HS256.
 - Vigencia de los tokens de cinco minutos.
-- Inclusión de la identidad y los roles del usuario dentro del token.
-- Validación automática de los tokens mediante un filtro de Spring Security.
-- Control de acceso a las operaciones según los roles `USER` y `ADMIN`.
+- Inclusión de la identidad y las autoridades del usuario dentro del token.
+- Validación de firma y expiración.
+- Filtro personalizado basado en OncePerRequestFilter.
+- Autenticación mediante SecurityContextHolder.
+- Control de acceso mediante los roles USER y ADMIN.
+- Aplicación de una política de sesiones stateless.
 
-El proceso de autenticación funciona de la siguiente manera:
+#### Funcionamiento de la autenticación JWT
 
-1. El usuario solicita un token mediante el endpoint `POST /auth/token`, proporcionando sus credenciales mediante Basic Auth.
-2. El API Gateway valida las credenciales y los permisos correspondientes al usuario.
-3. Si la autenticación y autorización son correctas, se genera un JWT con una vigencia de cinco minutos.
-4. El cliente utiliza el token generado para realizar solicitudes posteriores a través del API Gateway.
-5. El filtro JWT valida automáticamente la firma, vigencia e información del usuario antes de permitir el acceso a los recursos protegidos.
+1. El administrador solicita un token mediante el endpoint `POST /auth/token`, proporcionando sus credenciales mediante HTTP Basic.
+2. Spring Security valida las credenciales y comprueba que el usuario tenga el rol ADMIN.
+3. AuthController valida que el método HTTP y la ruta solicitados estén permitidos.
+4. JWTService genera un token firmado que contiene el nombre de usuario, sus autoridades, el método HTTP y la ruta autorizada.
+5. El cliente utiliza el token generado mediante el encabezado Authorization con el esquema Bearer.
+6. JWTAuthenticationFilter intercepta las solicitudes protegidas y valida la firma, expiración, método HTTP y ruta del token.
+7. Si las validaciones son correctas, se establece la autenticación en SecurityContextHolder y Spring Security evalúa los permisos de acceso.
 
-Los permisos se determinan mediante los roles asignados:
+#### Autorización por roles
 
-- **USER:** puede realizar operaciones de consulta mediante solicitudes GET.
-- **ADMIN:** puede realizar operaciones de consulta y modificación, incluyendo POST, PUT, PATCH y DELETE.
+- **USER:** cuenta con permisos de consulta mediante solicitudes GET, conforme a las reglas de autorización configuradas.
+- **ADMIN:** cuenta con permisos administrativos para consultar y ejecutar operaciones de modificación, conforme a las reglas de autorización configuradas.
 
-El token puede utilizarse en los diferentes endpoints del Gateway; los permisos de acceso dependen de los roles asociados al usuario.
+La generación de tokens mediante `/auth/token` está restringida a usuarios con el rol ADMIN.
+
+Además, cada JWT queda vinculado al método HTTP y a la ruta para los que fue generado. Por lo tanto, no puede utilizarse indistintamente para cualquier endpoint.
 
 ## 5. Persistencia de datos
 
-El sistema utiliza diferentes estrategias de persistencia según las responsabilidades de cada componente.
+El sistema utiliza Oracle Database como motor de persistencia para los componentes de Órdenes, Conductores, Asignaciones y la gestión de usuarios del API Gateway.
 
-**Oracle Database**
-- Utilizada en los microservicios de Órdenes y Conductores.
-- Integración con Spring Data JPA.
-- Implementación de paquetes PL/SQL y procedimientos almacenados para la lógica de negocio.
+La estrategia de acceso a datos se basa en JPA, Hibernate, EntityManager y procedimientos almacenados de Oracle.
 
-**H2 Database**
-- Utilizada en los componentes de Usuarios y Asignaciones.
-- Persistencia mediante Spring Data JPA y Hibernate.
-- Base de datos embebida, sin necesidad de instalar un servidor de base de datos externo.
+### Oracle Database
+
+Los componentes utilizan paquetes PL/SQL y procedimientos almacenados para encapsular las operaciones de acceso y manipulación de datos.
+
+Características:
+
+- Integración con JPA y Hibernate.
+- Acceso a procedimientos almacenados mediante EntityManager y StoredProcedureQuery.
+- Implementación de paquetes PL/SQL para centralizar la lógica de negocio.
+- Procedimientos almacenados para operaciones de consulta, registro, actualización y eliminación.
+- Manejo de cursores REF_CURSOR para recuperar resultados.
+- Uso de triggers para automatizar determinadas operaciones de base de datos.
+
+### Componentes que utilizan Oracle
+
+- **Órdenes:** gestión de órdenes y sus estados mediante paquetes y procedimientos almacenados.
+- **Conductores:** registro y consulta de conductores mediante paquetes y procedimientos almacenados.
+- **Asignaciones:** gestión de asignaciones y operaciones relacionadas mediante paquetes y procedimientos almacenados.
+- **ApiGateway:** gestión de usuarios mediante procedimientos almacenados para las operaciones de consulta y persistencia.
+
+Esta estrategia permite mantener la lógica de persistencia centralizada en Oracle y separar las responsabilidades entre los microservicios y la base de datos.
 
 ## 6. Manejo de excepciones y logging
 
-- **RestControllerAdvice:** manejo centralizado de excepciones y generación de respuestas de error.
-- **SLF4J:** registro de eventos e información relevante durante la ejecución de los microservicios.
-- **Resilience4j:** mecanismos de resiliencia mediante Circuit Breaker en el microservicio de Asignaciones.
+El proyecto incorpora mecanismos para centralizar el manejo de errores y facilitar el seguimiento de la ejecución de los servicios.
+
+### Manejo de excepciones
+
+- **RestControllerAdvice:** centraliza el tratamiento de excepciones generadas durante la ejecución de los endpoints.
+- **Excepciones personalizadas:** permiten representar errores específicos de negocio y de acceso a recursos.
+- **Respuestas HTTP:** los errores se traducen en códigos de estado adecuados, acompañados de información descriptiva.
+- **Validaciones:** se comprueba la información recibida antes de ejecutar las operaciones correspondientes.
+- **Manejo de excepciones de persistencia:** se controlan errores derivados de las operaciones realizadas contra Oracle Database.
+
+### Logging
+
+Se utiliza SLF4J para registrar eventos relevantes durante la ejecución de los componentes.
+
+Mediante la anotación @Slf4j se facilita la incorporación de registros en los servicios, permitiendo documentar:
+
+- Inicio y finalización de operaciones.
+- Consultas y operaciones de negocio.
+- Resultados relevantes.
+- Errores y excepciones durante la ejecución.
 
 ## 7. Documentación de API REST
 
@@ -141,117 +200,77 @@ Las especificaciones YAML se encuentran en la raíz del repositorio:
 | `asignaciones-api.yaml` | Asignaciones |
 | `usuarios-apigateway-api.yaml` | Usuarios / API Gateway |
 
+Swagger permite consultar los endpoints disponibles y revisar sus parámetros, solicitudes y respuestas.
+
 ## 8. Pruebas unitarias
 
-El proyecto incluye pruebas unitarias implementadas con:
+El proyecto incorpora pruebas unitarias utilizando JUnit 5 y Mockito para verificar el comportamiento de los componentes de forma aislada.
 
-- **JUnit 5:** ejecución y organización de pruebas.
-- **Mockito:** simulación de dependencias y aislamiento de componentes durante las pruebas.
+### Tecnologías utilizadas
+
+- **JUnit 5:** estructura, ejecución y validación de pruebas.
+- **Mockito:** simulación de dependencias y aislamiento de componentes.
+- **Assertions:** comprobación de resultados y excepciones esperadas.
+- **verify / verifyNoInteractions:** validación de las interacciones con las dependencias simuladas.
+
+### Escenarios de prueba
+
+Las pruebas contemplan diferentes escenarios de funcionamiento:
+
+- Validación de operaciones de los servicios.
+- Consultas y operaciones de registro.
+- Manejo de resultados inexistentes.
+- Validación de reglas de negocio.
+- Manejo de excepciones de persistencia.
+- Verificación de respuestas de los controladores.
+- Validación de rutas y métodos HTTP permitidos.
+- Generación de tokens JWT.
+- Comprobación de la identidad y las autoridades incluidas en el token.
+- Validación de operaciones permitidas y rechazadas.
+
+También se utilizan pruebas con Mockito para simular errores de persistencia y verificar que los servicios respondan de manera controlada ante situaciones excepcionales.
 
 ## 9. Instalación y ejecución
 
 ### Requisitos previos
+
 - Java 21.
 - Maven.
 - Oracle Database.
 - IDE de desarrollo.
+- Git.
 
 ### Configuración de Oracle
 
 1. Ubicar la carpeta `Scripts` del repositorio.
 2. Ejecutar en Oracle los scripts correspondientes para crear las tablas, paquetes, procedimientos almacenados y triggers.
-3. Configurar la URL de conexión, usuario y contraseña en los archivos `application.properties` de los microservicios de Órdenes y Conductores.
-
-Los componentes de Usuarios y Asignaciones utilizan H2 como base de datos embebida, por lo que no requieren configurar un servidor de base de datos externo.
+3. Configurar la URL de conexión, usuario y contraseña en los archivos `application.properties` de los componentes que utilizan Oracle.
+4. Verificar que la base de datos esté disponible antes de iniciar los servicios correspondientes.
 
 ### Configuración de JWT
 
-El API Gateway requiere una clave secreta para generar y validar los tokens JWT mediante el algoritmo HS256.
+La configuración de JWT se encuentra implementada en la clase `JWTConfig` del API Gateway, que proporciona el bean `SecretKey utilizado por JWTService` para firmar y validar los tokens mediante HS256.
 
-Para generar y configurar esta clave:
-
-1. Crear una clase Java temporal para generar una clave segura utilizando JJWT:
-
-```java
-import io.jsonwebtoken.Jwts;
-import java.util.Base64;
-
-public class GenerarClave {
-    public static void main(String[] args) {
-        byte[] key = Jwts.SIG.HS256.key().build().getEncoded();
-        System.out.println(Base64.getEncoder().encodeToString(key));
-    }
-}
-```
-
-2. Ejecutar la clase y copiar el valor Base64 generado.
-3. Configurar una variable de entorno llamada `JWT_SECRET` con el valor obtenido.
-
-**Ejemplos de configuración según el sistema operativo:**
-
-Windows CMD:
-```cmd
-set JWT_SECRET=CLAVE_BASE64_GENERADA
-```
-
-Windows PowerShell:
-```powershell
-$env:JWT_SECRET="CLAVE_BASE64_GENERADA"
-```
-
-Linux / macOS:
-```bash
-export JWT_SECRET="CLAVE_BASE64_GENERADA"
-```
-
-También es posible configurar esta variable desde las opciones de ejecución del IDE utilizado.
-
-El archivo `application.properties` del API Gateway debe contener:
+La vigencia de los tokens se configura en `application.properties`:
 
 ```properties
-jwt.secret=${JWT_SECRET}
 jwt.expiration=300000
 ```
 
-**Importante:**
-- La clave debe estar codificada en Base64 estándar y ser compatible con HS256.
-- No se deben incluir comillas ni espacios adicionales en el valor real de la variable.
-- No se debe publicar la clave secreta en el repositorio.
-- Cada entorno debe disponer de su propia clave secreta.
-- La variable debe estar disponible para el proceso que ejecuta ApiGateway.
+No es necesario generar claves adicionales ni configurar variables de entorno para ejecutar el proyecto, siempre que la configuración incluida en `JWTConfig` esté correctamente establecida.
 
-### Consideraciones durante el arranque de ApiGateway
-
-Durante la inicialización del API Gateway puede presentarse un error relacionado con la decodificación de la clave secreta JWT.
-
-Este problema puede ocurrir cuando la variable `JWT_SECRET` no está configurada o contiene una cadena que no corresponde al formato Base64 estándar.
-
-Uno de los errores identificados durante el desarrollo fue:
-
-```text
-io.jsonwebtoken.io.DecodingException:
-Illegal base64 character: '_'
-```
-
-**Solución:**
-
-1. Generar nuevamente una clave utilizando el procedimiento descrito en la sección de configuración de JWT.
-2. Verificar que la clave generada utilice Base64 estándar y no Base64URL.
-3. Actualizar el valor de `JWT_SECRET` en las variables de entorno del sistema o del entorno de ejecución utilizado.
-4. Reiniciar ApiGateway.
-
-Si la clave está correctamente configurada, `JWTService` podrá inicializarse y Spring Boot podrá continuar con el arranque del API Gateway.
-
-### Ejecución
+### Ejecución de los microservicios
 
 1. Clonar el repositorio.
 2. Importar los proyectos en el entorno de desarrollo.
-3. Compilar cada proyecto mediante Maven.
-4. Configurar la variable de entorno `JWT_SECRET` para ApiGateway.
-5. Iniciar DiscoveryServer.
-6. Iniciar los microservicios de Órdenes, Conductores y Asignaciones.
-7. Iniciar ApiGateway.
-8. Acceder a las API REST mediante el Gateway.
+3. Configurar las conexiones de Oracle Database.
+4. Ejecutar los scripts de creación de tablas, paquetes, procedimientos almacenados y triggers.
+5. Compilar los proyectos mediante Maven.
+6. Iniciar DiscoveryServer.
+7. Iniciar los microservicios de Órdenes, Conductores y Asignaciones.
+8. Iniciar ApiGateway.
+9. Verificar el registro de los servicios en Eureka.
+10. Consumir las API REST mediante el API Gateway.
 
 ## 10. Autor
 
