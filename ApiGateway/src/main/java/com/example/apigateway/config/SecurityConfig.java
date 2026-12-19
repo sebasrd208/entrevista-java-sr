@@ -29,11 +29,11 @@ public class SecurityConfig {
 
         http.securityMatcher("/auth/token");
         http.csrf(csrf -> csrf.disable());
-        http.sessionManagement(session ->{
+        http.sessionManagement(session -> {
             session.sessionCreationPolicy(SessionCreationPolicy.STATELESS);
         });
         http.authorizeHttpRequests(auth -> {
-            auth.anyRequest().authenticated();
+            auth.anyRequest().hasRole("ADMIN");
         });
         http.httpBasic(Customizer.withDefaults());
 
@@ -56,7 +56,7 @@ public class SecurityConfig {
             auth.requestMatchers("/usuarios/**").permitAll();
             auth.requestMatchers("/h2-console/**", "/h2-console").permitAll();
             auth.requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/**").permitAll();
-            auth.requestMatchers(HttpMethod.GET, "/conductores/**", "/ordenes/**", "/asignaciones/**").hasRole("USER");
+            auth.requestMatchers(HttpMethod.GET, "/conductores/**", "/ordenes/**", "/asignaciones/**").hasAnyRole("USER", "ADMIN");
             auth.requestMatchers("/conductores/**", "/ordenes/**", "/asignaciones/**").hasRole("ADMIN");
             auth.anyRequest().authenticated();
         });

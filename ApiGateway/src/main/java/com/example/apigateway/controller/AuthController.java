@@ -2,7 +2,6 @@ package com.example.apigateway.controller;
 
 import java.util.Map;
 import jakarta.validation.Valid;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import com.example.apigateway.service.JWTService;
 import com.example.apigateway.dto.JWTRequestDTO;
@@ -21,10 +20,7 @@ public class AuthController {
     JWTService jwtService;
 
     @PostMapping("/token")
-    public ResponseEntity<?> generarToken(
-            @Valid @RequestBody JWTRequestDTO request,
-            Authentication authentication) {
-
+    public ResponseEntity<?> generarToken(@Valid @RequestBody JWTRequestDTO request, Authentication authentication) {
         String method = request.getMethod().toUpperCase();
         String path = request.getPath();
 
@@ -32,28 +28,6 @@ public class AuthController {
             return ResponseEntity.badRequest()
                     .body(Map.of(
                             "mensaje", "La ruta o el método no están permitidos"
-                    ));
-        }
-
-        boolean esAdmin = authentication.getAuthorities()
-                .stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
-
-        boolean esUsuario = authentication.getAuthorities()
-                .stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_USER"));
-
-        if (method.equals("GET") && !esUsuario && !esAdmin) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                    .body(Map.of(
-                            "mensaje", "No tienes permisos para consultar este recurso"
-                    ));
-        }
-
-        if (!method.equals("GET") && !esAdmin) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                    .body(Map.of(
-                            "mensaje", "Se requiere el rol ADMIN para esta operación"
                     ));
         }
 
@@ -88,3 +62,4 @@ public class AuthController {
                 };
     }
 }
+

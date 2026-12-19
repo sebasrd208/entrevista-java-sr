@@ -41,7 +41,7 @@ public class UsuarioService implements UserDetailsService {
         return usuarios.get(0);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public void modificarPassword(String username, String password){
         log.debug("Buscando usuario...");
         List<UsuarioDTO> usuarios = repository.findByUsuario(username);
@@ -52,7 +52,7 @@ public class UsuarioService implements UserDetailsService {
         log.info("Contraseña actualizada");
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public void borrarUsuario(String usuario){
         log.debug("Eliminando usuario...");
         repository.delete(usuario);
@@ -75,6 +75,7 @@ public class UsuarioService implements UserDetailsService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         UsuarioDTO usuario = mostrarUsuario(username);
 

@@ -2,7 +2,6 @@ package com.example.apigateway.service;
 
 import java.util.Date;
 import java.util.List;
-import java.util.Base64;
 import io.jsonwebtoken.Jwts;
 import javax.crypto.SecretKey;
 import org.junit.jupiter.api.Test;
@@ -18,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
 @ExtendWith(MockitoExtension.class)
-class JWTServiceTest {
+public class JWTServiceTest {
 
     private JWTService jwtService;
 
@@ -31,16 +30,11 @@ class JWTServiceTest {
 
         secretKey = Jwts.SIG.HS256.key().build();
 
-        String secret = Base64.getEncoder()
-                .encodeToString(secretKey.getEncoded());
-
         ReflectionTestUtils.setField(
-                jwtService, "secret", secret);
+                jwtService, "secretKey", secretKey);
 
         ReflectionTestUtils.setField(
                 jwtService, "expiration", 300000L);
-
-        jwtService.init();
     }
 
     @Test
@@ -182,3 +176,4 @@ class JWTServiceTest {
         assertFalse(jwtService.isTokenValid(expiredToken));
     }
 }
+

@@ -70,60 +70,9 @@ public class AuthControllerTest {
     }
 
     @Test
-    void generarToken_DebePermitirGETAUsuario() {
+    void generarToken_DebePermitirGETAAdministrador() {
 
         request.setMethod("GET");
-        request.setPath("/ordenes/123");
-
-        doReturn(List.of(
-                new SimpleGrantedAuthority("ROLE_USER")
-        )).when(authentication).getAuthorities();
-
-        when(authentication.getName()).thenReturn("sebas");
-
-        when(jwtService.generateToken(
-                eq("sebas"), anyCollection(), eq("GET"), eq("/ordenes/123")
-        )).thenReturn("token-generado");
-
-        ResponseEntity<?> response =
-                authController.generarToken(request, authentication);
-
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-
-        Map<?, ?> body = (Map<?, ?>) response.getBody();
-
-        assertEquals("token-generado", body.get("token"));
-        assertEquals("Bearer", body.get("tokenType"));
-        assertEquals(300, body.get("expiresIn"));
-
-        verify(jwtService).generateToken(
-                eq("sebas"), anyCollection(), eq("GET"), eq("/ordenes/123")
-        );
-    }
-
-    @Test
-    void generarToken_DebeRechazarPOSTAUsuario() {
-
-        request.setMethod("POST");
-        request.setPath("/ordenes/123");
-
-        doReturn(List.of(
-                new SimpleGrantedAuthority("ROLE_USER")
-        )).when(authentication).getAuthorities();
-
-        ResponseEntity<?> response =
-                authController.generarToken(request, authentication);
-
-        assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
-
-        verifyNoInteractions(jwtService);
-    }
-
-
-    @Test
-    void generarToken_DebePermitirPOSTAAdministrador() {
-
-        request.setMethod("POST");
         request.setPath("/ordenes/123");
 
         doReturn(List.of(
@@ -133,7 +82,8 @@ public class AuthControllerTest {
         when(authentication.getName()).thenReturn("admin");
 
         when(jwtService.generateToken(
-                eq("admin"), anyCollection(), eq("POST"), eq("/ordenes/123")
+                eq("admin"), anyCollection(),
+                eq("GET"), eq("/ordenes/123")
         )).thenReturn("token-admin");
 
         ResponseEntity<?> response =
@@ -148,24 +98,42 @@ public class AuthControllerTest {
         assertEquals(300, body.get("expiresIn"));
 
         verify(jwtService).generateToken(
-                eq("admin"), anyCollection(), eq("POST"), eq("/ordenes/123")
+                eq("admin"), anyCollection(),
+                eq("GET"), eq("/ordenes/123")
         );
     }
 
-
     @Test
-    void generarToken_DebeRechazarGETSinRoles() {
+    void generarToken_DebePermitirPOSTAAdministrador() {
 
-        request.setMethod("GET");
-        request.setPath("/conductores/123");
+        request.setMethod("POST");
+        request.setPath("/ordenes/123");
 
-        when(authentication.getAuthorities()).thenReturn(List.of());
+        doReturn(List.of(
+                new SimpleGrantedAuthority("ROLE_ADMIN")
+        )).when(authentication).getAuthorities();
+
+        when(authentication.getName()).thenReturn("admin");
+
+        when(jwtService.generateToken(
+                eq("admin"), anyCollection(),
+                eq("POST"), eq("/ordenes/123")
+        )).thenReturn("token-admin");
 
         ResponseEntity<?> response =
                 authController.generarToken(request, authentication);
 
-        assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
+        assertEquals(HttpStatus.OK, response.getStatusCode());
 
-        verifyNoInteractions(jwtService);
+        Map<?, ?> body = (Map<?, ?>) response.getBody();
+
+        assertEquals("token-admin", body.get("token"));
+        assertEquals("Bearer", body.get("tokenType"));
+        assertEquals(300, body.get("expiresIn"));
+
+        verify(jwtService).generateToken(
+                eq("admin"), anyCollection(),
+                eq("POST"), eq("/ordenes/123")
+        );
     }
 }

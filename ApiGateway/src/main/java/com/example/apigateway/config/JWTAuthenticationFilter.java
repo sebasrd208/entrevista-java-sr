@@ -19,16 +19,9 @@ public class JWTAuthenticationFilter extends OncePerRequestFilter {
     private JWTService jwtService;
 
     @Override
-    protected void doFilterInternal(
-            HttpServletRequest request,
-            HttpServletResponse response,
-            FilterChain filterChain)
-            throws ServletException, IOException {
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
 
         String authorization = request.getHeader("Authorization");
-
-        // Si no existe Bearer Token, continúa.
-        // Spring Security decidirá si la ruta permite acceso anónimo.
         if (authorization == null ||
                 !authorization.startsWith("Bearer ")) {
 
@@ -91,7 +84,6 @@ public class JWTAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
 
-        // Continuar con Spring Security y Gateway
         filterChain.doFilter(request, response);
     }
 }

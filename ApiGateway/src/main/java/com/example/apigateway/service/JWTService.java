@@ -6,8 +6,7 @@ import java.util.Collection;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.Claims;
 import javax.crypto.SecretKey;
-import io.jsonwebtoken.security.Keys;
-import jakarta.annotation.PostConstruct;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.GrantedAuthority;
@@ -15,19 +14,11 @@ import org.springframework.security.core.GrantedAuthority;
 @Service
 public class JWTService {
 
-    @Value("${jwt.secret}")
-    private String secret;
-
-    @Value("${jwt.expiration}")
-    long expiration;
-
+    @Autowired
     SecretKey secretKey;
 
-    @PostConstruct
-    public void init() {
-        byte[] keyBytes = io.jsonwebtoken.io.Decoders.BASE64.decode(secret);
-        this.secretKey = Keys.hmacShaKeyFor(keyBytes);
-    }
+    @Value("${jwt.expiration}")
+    private long expiration;
 
     public String generateToken(String username, Collection<? extends GrantedAuthority> authorities, String method, String path) {
         Date now = new Date();
@@ -98,5 +89,4 @@ public class JWTService {
                 .parseSignedClaims(token)
                 .getPayload();
     }
-
 }
