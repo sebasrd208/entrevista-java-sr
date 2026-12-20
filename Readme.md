@@ -108,24 +108,72 @@ Características principales:
 - Registro de usuarios y asignación de roles.
 - Autenticación mediante HTTP Basic para solicitar la generación de tokens.
 - Generación de JWT mediante JJWT.
-- Firma de tokens utilizando HS256.
-- Vigencia de los tokens de cinco minutos.
+- Firma de tokens utilizando HS256 (HMAC-SHA256).
+- Vigencia de los tokens de cinco minutos (300 segundos).
 - Inclusión de la identidad y las autoridades del usuario dentro del token.
-- Validación de firma y expiración.
+- Inclusión de la fecha de emisión (`iat`) y expiración (`exp`).
+- Vinculación del token con el método HTTP y la ruta autorizada.
+- Validación de firma, expiración y permisos de la solicitud.
 - Filtro personalizado basado en OncePerRequestFilter.
 - Autenticación mediante SecurityContextHolder.
 - Control de acceso mediante los roles USER y ADMIN.
 - Aplicación de una política de sesiones stateless.
+- Rechazo de tokens expirados o que no cumplan las validaciones correspondientes.
 
 #### Funcionamiento de la autenticación JWT
 
 1. El administrador solicita un token mediante el endpoint `POST /auth/token`, proporcionando sus credenciales mediante HTTP Basic.
-2. Spring Security valida las credenciales y comprueba que el usuario tenga el rol ADMIN.
-3. AuthController valida que el método HTTP y la ruta solicitados estén permitidos.
-4. JWTService genera un token firmado que contiene el nombre de usuario, sus autoridades, el método HTTP y la ruta autorizada.
-5. El cliente utiliza el token generado mediante el encabezado Authorization con el esquema Bearer.
-6. JWTAuthenticationFilter intercepta las solicitudes protegidas y valida la firma, expiración, método HTTP y ruta del token.
-7. Si las validaciones son correctas, se establece la autenticación en SecurityContextHolder y Spring Security evalúa los permisos de acceso.
+2. En el cuerpo de la solicitud indica el método HTTP y la ruta para los que necesita autorización.
+3. Spring Security valida las credenciales y comprueba que el usuario tenga el rol ADMIN.
+4. AuthController valida que el método HTTP y la ruta solicitados estén permitidos.
+5. JWTService genera un token firmado que contiene el nombre de usuario, sus autoridades, el método HTTP y la ruta autorizada.
+6. El token incorpora las fechas de emisión (`iat`) y expiración (`exp`), estableciendo una vigencia de cinco minutos.
+7. El API responde con el token generado, su tipo de autorización y el tiempo de vigencia.
+8. El cliente utiliza el token mediante el encabezado `Authorization` con el esquema `Bearer`.
+9. JWTAuthenticationFilter intercepta las solicitudes protegidas y valida la firma, expiración, método HTTP y ruta del token.
+10. Si las validaciones son correctas, se establece la autenticación en SecurityContextHolder y Spring Security evalúa los permisos de acceso.
+11. Cuando el token expira, deja de ser válido y el cliente debe solicitar uno nuevo mediante el endpoint de autenticación.
+
+#### Ejemplo de solicitud para generar un token
+
+**Endpoint:**
+
+`POST /auth/token`
+
+**Encabezado de autenticación:**
+
+`Authorization: Basic <credenciales_codificadas>`
+
+**Cuerpo de la solicitud (JSON):**
+
+```json
+{
+    "method": "GET",
+    "path": "/asignaciones/mostrar"
+}
+```
+
+En este ejemplo, el cliente solicita un token asociado a una petición GET para la ruta `/asignaciones/mostrar`.
+
+#### Respuesta de generación de token
+
+El endpoint `POST /auth/token` devuelve una respuesta JSON con la siguiente estructura:
+
+```json
+{
+    "expiresIn": 300,
+    "token": "TOKEN_GENERADO",
+    "tokenType": "Bearer"
+}
+```
+
+Descripción de los campos:
+
+- **expiresIn:** tiempo de vigencia del token expresado en segundos.
+- **token:** JWT firmado generado para el usuario autenticado.
+- **tokenType:** esquema de autorización que debe utilizarse para enviar el token.
+
+La vigencia también se encuentra incorporada en el propio JWT mediante el claim `exp`. El valor `TOKEN_GENERADO` es únicamente un marcador ilustrativo; la respuesta real contiene el token firmado.
 
 #### Autorización por roles
 
@@ -249,13 +297,17 @@ También se utilizan pruebas con Mockito para simular errores de persistencia y 
 
 ### Configuración de JWT
 
-La configuración de JWT se encuentra implementada en la clase `JWTConfig` del API Gateway, que proporciona el bean `SecretKey utilizado por JWTService` para firmar y validar los tokens mediante HS256.
+La configuración de JWT se encuentra implementada en la clase `JWTConfig` del API Gateway, que proporciona el bean `SecretKey` utilizado por `JWTService` para firmar y validar los tokens mediante HS256.
 
 La vigencia de los tokens se configura en `application.properties`:
 
 ```properties
 jwt.expiration=300000
 ```
+
+El valor se expresa en milisegundos, por lo que equivale a 300 segundos o cinco minutos.
+
+La expiración se incorpora al JWT mediante el claim `exp`. Cuando el token alcanza su fecha de expiración, deja de ser válido y es necesario solicitar uno nuevo.
 
 No es necesario generar claves adicionales ni configurar variables de entorno para ejecutar el proyecto, siempre que la configuración incluida en `JWTConfig` esté correctamente establecida.
 
