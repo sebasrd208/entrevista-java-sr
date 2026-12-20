@@ -40,21 +40,13 @@ public class AsignacionRepositoryTest {
         List<Object[]> resultados = new ArrayList<>();
 
         resultados.add(new Object[]{
-                "1",
-                "orden-1",
-                "conductor-1",
-                "archivo-1.pdf",
-                "imagen-1.png",
-                "ASIGNADO"
+                1, "orden-1", "conductor-1",
+                "archivo-1.pdf", "imagen-1.png", "ASIGNADO"
         });
 
         resultados.add(new Object[]{
-                "2",
-                "orden-2",
-                "conductor-2",
-                "archivo-2.pdf",
-                "imagen-2.jpg",
-                "ASIGNADO"
+                2, "orden-2", "conductor-2",
+                "archivo-2.pdf", "imagen-2.jpg", "ASIGNADO"
         });
 
         when(entityManager.createStoredProcedureQuery(
@@ -70,7 +62,7 @@ public class AsignacionRepositoryTest {
 
         AsignacionDTO primera = resultado.get(0);
 
-        assertEquals("1", primera.getIdAsignacion());
+        assertEquals(1, primera.getIdAsignacion());
         assertEquals("orden-1", primera.getIdOrden());
         assertEquals("conductor-1", primera.getConductor());
         assertEquals("archivo-1.pdf", primera.getArchivo());
@@ -79,7 +71,7 @@ public class AsignacionRepositoryTest {
 
         AsignacionDTO segunda = resultado.get(1);
 
-        assertEquals("2", segunda.getIdAsignacion());
+        assertEquals(2, segunda.getIdAsignacion());
         assertEquals("orden-2", segunda.getIdOrden());
         assertEquals("conductor-2", segunda.getConductor());
         assertEquals("archivo-2.pdf", segunda.getArchivo());
@@ -173,7 +165,7 @@ public class AsignacionRepositoryTest {
         List<Object[]> resultados = new ArrayList<>();
 
         resultados.add(new Object[]{
-                "1",
+                1,
                 "orden-1",
                 "conductor-1",
                 "archivo.pdf",
@@ -195,7 +187,7 @@ public class AsignacionRepositoryTest {
 
         AsignacionDTO asignacion = resultado.get(0);
 
-        assertEquals("1", asignacion.getIdAsignacion());
+        assertEquals(1, asignacion.getIdAsignacion());
         assertEquals("orden-1", asignacion.getIdOrden());
         assertEquals("conductor-1", asignacion.getConductor());
         assertEquals("archivo.pdf", asignacion.getArchivo());
@@ -247,7 +239,7 @@ public class AsignacionRepositoryTest {
         List<Object[]> resultados = new ArrayList<>();
 
         resultados.add(new Object[]{
-                null,
+                1,
                 null,
                 null,
                 null,
@@ -267,7 +259,7 @@ public class AsignacionRepositoryTest {
 
         AsignacionDTO asignacion = resultado.get(0);
 
-        assertNull(asignacion.getIdAsignacion());
+        assertEquals(1, asignacion.getIdAsignacion());
         assertNull(asignacion.getIdOrden());
         assertNull(asignacion.getConductor());
         assertNull(asignacion.getArchivo());
