@@ -607,6 +607,44 @@ public class AsignacionServiceTest {
     }
 
     @Test
+    void asignar_NombreImagenNulo_DebeLanzarExcepcion() {
+
+        MockMultipartFile imagenSinNombre = new MockMultipartFile(
+                "imagen",
+                null,
+                "image/png",
+                "contenido".getBytes()
+        );
+
+        when(ordenResilience.buscar("orden-1")).thenReturn(orden);
+
+        when(conductorResilience.buscar("conductor-1"))
+                .thenReturn(conductor);
+
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> service.asignar(
+                        "orden-1",
+                        "conductor-1",
+                        pdf,
+                        imagenSinNombre
+                )
+        );
+
+        assertEquals(
+                "La imagen debe ser PNG o JPG",
+                exception.getMessage()
+        );
+
+        verify(ordenResilience).buscar("orden-1");
+        verify(conductorResilience).buscar("conductor-1");
+
+        verify(repository, never()).save(any(AsignacionDTO.class));
+        verify(ordenResilience, never()).actualizar(any());
+        verify(conductorResilience, never()).actualizar(any());
+    }
+
+    @Test
     void obtenerRelacion_DatosCorrectos_DebeRetornarTodaLaInformacion() {
         AsignacionDTO asignacion = new AsignacionDTO();
         asignacion.setIdOrden("orden-1");

@@ -135,6 +135,53 @@ public class JWTServiceTest {
     }
 
     @Test
+    void isAuthorizedForRequest_DebeRechazarTokenSinMetodo() {
+
+        String token = Jwts.builder()
+                .subject("sebas")
+                .claim("path", "/ordenes")
+                .issuedAt(new Date())
+                .expiration(new Date(System.currentTimeMillis() + 300000))
+                .signWith(secretKey)
+                .compact();
+
+        assertFalse(jwtService.isAuthorizedForRequest(
+                token, "GET", "/ordenes"
+        ));
+    }
+
+    @Test
+    void isAuthorizedForRequest_DebeRechazarTokenSinRuta() {
+
+        String token = Jwts.builder()
+                .subject("sebas")
+                .claim("method", "GET")
+                .issuedAt(new Date())
+                .expiration(new Date(System.currentTimeMillis() + 300000))
+                .signWith(secretKey)
+                .compact();
+
+        assertFalse(jwtService.isAuthorizedForRequest(
+                token, "GET", "/ordenes"
+        ));
+    }
+
+    @Test
+    void isAuthorizedForRequest_DebeAceptarMetodoSinImportarMayusculas() {
+
+        String token = jwtService.generateToken(
+                "sebas",
+                List.of(new SimpleGrantedAuthority("ROLE_ADMIN")),
+                "GET",
+                "/ordenes"
+        );
+
+        assertTrue(jwtService.isAuthorizedForRequest(
+                token, "get", "/ordenes"
+        ));
+    }
+
+    @Test
     void extractAuthorities_DebeRetornarLosRolesDelToken() {
 
         List<GrantedAuthority> authorities = List.of(

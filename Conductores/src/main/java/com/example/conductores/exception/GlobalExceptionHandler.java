@@ -33,16 +33,6 @@ public class GlobalExceptionHandler {
         ));
     }
 
-    @ExceptionHandler(RegistroException.class)
-    public ResponseEntity<?> handlerRegistro(RegistroException e) {
-        return crearRespuesta(e, HttpStatus.BAD_REQUEST);
-    }
-
-    @ExceptionHandler(ConsultaException.class)
-    public ResponseEntity<?> handlerConsulta(ConsultaException e) {
-        return crearRespuesta(e, HttpStatus.BAD_REQUEST);
-    }
-
     @ExceptionHandler(DataAccessException.class)
     public ResponseEntity<?> handlerDataAccess(DataAccessException e) {
         return crearRespuesta(e, HttpStatus.BAD_REQUEST);

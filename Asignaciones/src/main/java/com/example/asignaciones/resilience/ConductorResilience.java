@@ -1,11 +1,11 @@
 package com.example.asignaciones.resilience;
 
+import feign.FeignException;
+import org.springframework.stereotype.Service;
 import com.example.asignaciones.feign.ConductorFeign;
 import com.example.asignaciones.models.ConductoresDTO;
-import feign.FeignException;
-import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 
 @Service
 public class ConductorResilience {

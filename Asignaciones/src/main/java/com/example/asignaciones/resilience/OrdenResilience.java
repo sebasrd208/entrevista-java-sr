@@ -1,11 +1,11 @@
 package com.example.asignaciones.resilience;
 
-import com.example.asignaciones.feign.OrdenFeign;
-import com.example.asignaciones.models.OrdenDTO;
 import feign.FeignException;
-import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import com.example.asignaciones.models.OrdenDTO;
+import com.example.asignaciones.feign.OrdenFeign;
+import org.springframework.beans.factory.annotation.Autowired;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 
 @Service
 public class OrdenResilience {

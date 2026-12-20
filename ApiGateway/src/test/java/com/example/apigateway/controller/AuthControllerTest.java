@@ -136,4 +136,78 @@ public class AuthControllerTest {
                 eq("POST"), eq("/ordenes/123")
         );
     }
+
+    @Test
+    void generarToken_DebeRechazarRutaNula() {
+
+        request.setMethod("GET");
+        request.setPath(null);
+
+        ResponseEntity<?> response =
+                authController.generarToken(request, authentication);
+
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+
+        Map<?, ?> body = (Map<?, ?>) response.getBody();
+
+        assertEquals(
+                "La ruta o el método no están permitidos",
+                body.get("mensaje")
+        );
+
+        verifyNoInteractions(jwtService);
+        verifyNoInteractions(authentication);
+    }
+
+    private void verificarMetodoPermitido(String method) {
+
+        request.setMethod(method);
+        request.setPath("/ordenes/123");
+
+        doReturn(List.of(
+                new SimpleGrantedAuthority("ROLE_ADMIN")
+        )).when(authentication).getAuthorities();
+
+        when(authentication.getName()).thenReturn("admin");
+
+        when(jwtService.generateToken(
+                eq("admin"),
+                anyCollection(),
+                eq(method),
+                eq("/ordenes/123")
+        )).thenReturn("token-admin");
+
+        ResponseEntity<?> response =
+                authController.generarToken(request, authentication);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+
+        Map<?, ?> body = (Map<?, ?>) response.getBody();
+
+        assertEquals("token-admin", body.get("token"));
+        assertEquals("Bearer", body.get("tokenType"));
+        assertEquals(300, body.get("expiresIn"));
+
+        verify(jwtService).generateToken(
+                eq("admin"),
+                anyCollection(),
+                eq(method),
+                eq("/ordenes/123")
+        );
+    }
+
+    @Test
+    void generarToken_DebePermitirPUT() {
+        verificarMetodoPermitido("PUT");
+    }
+
+    @Test
+    void generarToken_DebePermitirDELETE() {
+        verificarMetodoPermitido("DELETE");
+    }
+
+    @Test
+    void generarToken_DebePermitirPATCH() {
+        verificarMetodoPermitido("PATCH");
+    }
 }

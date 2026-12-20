@@ -16,7 +16,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 public class JWTAuthenticationFilter extends OncePerRequestFilter {
 
     @Autowired
-    private JWTService jwtService;
+    JWTService jwtService;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
@@ -33,7 +33,6 @@ public class JWTAuthenticationFilter extends OncePerRequestFilter {
 
         try {
 
-            // 1. Validar firma y expiración
             if (!jwtService.isTokenValid(token)) {
                 response.sendError(
                         HttpServletResponse.SC_UNAUTHORIZED,
@@ -42,10 +41,8 @@ public class JWTAuthenticationFilter extends OncePerRequestFilter {
                 return;
             }
 
-            // 2. Obtener usuario
             String username = jwtService.extractUsername(token);
 
-            // 3. Validar método HTTP y ruta
             if (!jwtService.isAuthorizedForRequest(
                     token,
                     request.getMethod(),
@@ -58,18 +55,11 @@ public class JWTAuthenticationFilter extends OncePerRequestFilter {
                 return;
             }
 
-            // 4. Obtener roles
             var authorities = jwtService.extractAuthorities(token);
 
-            // 5. Crear autenticación
             UsernamePasswordAuthenticationToken authentication =
-                    new UsernamePasswordAuthenticationToken(
-                            username,
-                            null,
-                            authorities
-                    );
+                    new UsernamePasswordAuthenticationToken(username, null, authorities);
 
-            // 6. Registrar autenticación
             SecurityContextHolder.getContext()
                     .setAuthentication(authentication);
 
@@ -77,10 +67,7 @@ public class JWTAuthenticationFilter extends OncePerRequestFilter {
 
             SecurityContextHolder.clearContext();
 
-            response.sendError(
-                    HttpServletResponse.SC_UNAUTHORIZED,
-                    "No fue posible validar el token"
-            );
+            response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "No fue posible validar el token");
             return;
         }
 
