@@ -324,6 +324,29 @@ No es necesario generar claves adicionales ni configurar variables de entorno pa
 9. Verificar el registro de los servicios en Eureka.
 10. Consumir las API REST mediante el API Gateway.
 
-## 10. Autor
+## 10. Consideraciones sobre Docker y despliegue
+
+### Contenerización del proyecto
+
+La implementación y despliegue mediante Docker no pudieron completarse debido a limitaciones de almacenamiento disponibles en el entorno local de desarrollo.
+
+Por este motivo, se priorizó documentar un procedimiento de instalación y ejecución manual que permita reproducir el entorno del proyecto en otro equipo, sin depender de la configuración local del desarrollador.
+
+Las instrucciones incluyen:
+
+- Requisitos de software y versiones necesarias.
+- Configuración de Java y Maven.
+- Configuración de la conexión a Oracle Database.
+- Ejecución de scripts SQL y PL/SQL.
+- Configuración de los microservicios.
+- Orden de inicio de los componentes.
+- Verificación del registro de servicios mediante Eureka.
+- Acceso a las API REST a través del API Gateway.
+
+De esta manera, cualquier desarrollador puede preparar un entorno de ejecución independiente siguiendo los pasos documentados en este README.
+
+**Nota:** la ejecución mediante Docker queda como una mejora pendiente del proyecto.
+
+## 11. Autor
 
 Sebastian Ramiro Diaz
